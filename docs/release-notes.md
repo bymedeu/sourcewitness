@@ -16,3 +16,7 @@ Mull/FuzzTest/coverage adapters, hostile-target sandboxing, pressure monitoring,
 fully automated audit orchestration and GitHub issue publication remain unfinished. See the 35-item acceptance ledger.
 
 The bootstrap audit returns partial status deliberately. Semantic investigation requires your coding agent.
+
+Portable CI passed Linux, Windows and macOS with Python 3.11 and 3.14:
+https://github.com/bymedeu/sourcewitness/actions/runs/46958856081
+These checks validate the portable core, not unimplemented operating-system enforcement backends.

@@ -1,0 +1,51 @@
+{
+  "code_revision": "c1e1207411b798bc0432453b9425e6e587892579",
+  "run": "https://github.com/bymedeu/sourcewitness/actions/runs/46958856081",
+  "conclusion": "success",
+  "environments": [
+    {
+      "os": "ubuntu-latest",
+      "python": "3.11",
+      "result": "success"
+    },
+    {
+      "os": "ubuntu-latest",
+      "python": "3.14",
+      "result": "success"
+    },
+    {
+      "os": "windows-latest",
+      "python": "3.11",
+      "result": "success"
+    },
+    {
+      "os": "windows-latest",
+      "python": "3.14",
+      "result": "success"
+    },
+    {
+      "os": "macos-latest",
+      "python": "3.11",
+      "result": "success"
+    },
+    {
+      "os": "macos-latest",
+      "python": "3.14",
+      "result": "success"
+    }
+  ],
+  "checks": [
+    "25 unit tests",
+    "skill metadata and references",
+    "configuration/finding schemas",
+    "Ruff lint and format",
+    "CLI version and skill list",
+    "wheel packaging"
+  ],
+  "does_not_test": [
+    "native agent discovery",
+    "model effectiveness",
+    "Windows/macOS resource enforcement",
+    "hostile target isolation"
+  ]
+}

@@ -29,3 +29,12 @@ Outstanding release blockers: shared-session stress tests; Windows backend; true
 pressure monitoring; disk limits; broad fixtures and held-out evaluation; real host/model testing; FuzzTest/Mull/coverage
 integration; advanced adapters; complete schemas; secret/dependency scanning; native host installers; issue publication;
 state migration/resume; and more domain-specific skill evaluation. The full requested initial release is not complete.
+
+Portable CI subsequently passed all six configurations (Linux/Windows/macOS, Python 3.11/3.14) at
+code revision c1e1207411b798bc0432453b9425e6e587892579. Windows first exposed an incorrect test assumption
+about short versus canonical temporary paths; the assertion now compares resolved paths. The analyzer command
+also now uses os.devnull rather than a hardcoded POSIX path. The earlier failed/cancelled runs remain visible.
+
+Complexity investigation identified long dispatch and resource-control functions. These remain maintainability
+debt, not demonstrated correctness defects. The project-specific hook profile reports complexity signals and
+excludes only intentional defect specimens from the static-analysis gate; product examples still pass it.

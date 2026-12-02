@@ -14,7 +14,7 @@ an executed integration. Host-specific installers and capability probes remain u
 
 ## Models
 
-GPT (including the requested 6.1 Sol), Claude and GLM are priority test families. All currently **not tested**
+GPT (including 6.1 Sol), Claude and GLM are priority test families. All currently **not tested**
 with this toolkit. Mistral, Gemini, DeepSeek, Qwen, Kimi and local/open-weight models likewise have no executed
 model evaluation. No extra API key is required for manual skills in an existing host. GLM support is an architectural
 target; no endpoint/tool-calling/streamed-usage compatibility has been demonstrated. Future probes must record
@@ -22,7 +22,7 @@ exact model ID, host version, context limits, tool execution, structured output 
 
 ## Tools and platforms
 
-Linux/Python 3.14.7: unit and packaging checks executed locally. Python 3.11-3.13, Windows and macOS: pending CI.
+Portable unit, metadata, schema, lint, CLI and packaging checks passed on Linux, Windows and macOS with Python 3.11 and 3.14. Python 3.12-3.13 are not separately tested. This does not establish OS resource enforcement outside the recorded Linux experiment.
 Clang 23.1.1: analyzer output, ASan and libFuzzer crash reproduction executed under real cgroups.
 clang-tidy and Cppcheck: command builders and parser tests only; full integration untested.
 CMake/CTest: sample project supplied; build execution is recorded separately when performed.
