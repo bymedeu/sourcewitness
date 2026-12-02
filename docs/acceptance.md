@@ -1,0 +1,41 @@
+# Acceptance ledger
+
+Development preview, not full v0.1.0 acceptance. Pass applies only to the stated evidence.
+
+| # | Requirement | Outcome | Evidence / limitation |
+|---|---|---|---|
+| 1 | Clean installation | pass | Fresh virtual environment, wheel install and CLI invocation. |
+| 2 | Skill metadata | pass | 46 records validated, including actual PyYAML parsing. |
+| 3 | Skill modes/depths | partial | Distinct procedures and task graphs; behavioral effectiveness untested. |
+| 4 | Deep default | pass | Configuration and skill defaults; unit test. |
+| 5 | Native agent discovery | not tested | No host-native discovery execution. |
+| 6 | Generic manual usage | partial | Installed readable skill files; semantic host run not evaluated. |
+| 7 | C++/build discovery | pass | Original fixture and inventory unit tests. |
+| 8 | Deterministic audit | pass | Original sample inventory/report CLI executed. |
+| 9 | Seeded defect evidence | pass | Real Clang analyzer plus explicit self-verification. |
+| 10 | Correct fixture | pass | Correct-control static analysis executed without forced findings. |
+| 11 | Static adapters | partial | Clang analyzer genuine execution/parsing; other adapters not all exercised. |
+| 12 | Sanitizer | pass | Real ASan heap-buffer-overflow detection. |
+| 13 | Fuzz harness | partial | Real libFuzzer seeded-crash reproduction; sustained campaign/minimization unfinished. |
+| 14 | Mutation execution | blocked | Mull unavailable; compatible toolchain not provisioned. |
+| 15 | Benchmark | partial | Five real synthetic samples; full measurement integrity infrastructure unfinished. |
+| 16 | Missing tools | partial | Detection and unavailable adapter errors; full campaign integration pending. |
+| 17 | Failed builds | pass | Original invalid source produces accurately classified compiler failure. |
+| 18 | Timeout cleanup | pass | Real timeout and cgroup populated-state checks. |
+| 19 | Aggregate CPU | pass | Three competing child processes under measured shared fractional quota. |
+| 20 | Nested inheritance | pass | Bootstrap, command and descendant processes share tested cgroup. |
+| 21 | Concurrent sessions | partial | Shared locks and parent registry implemented; competing-session stress not executed. |
+| 22 | Unsupported enforcement | partial | Fake delegation rejection tested; Windows/macOS actual tests pending. |
+| 23 | Memory/concurrency | partial | Real memory.max readback and simulated admission; OOM stress not executed. |
+| 24 | Normalize/deduplicate | pass | Unit tests including verification promotion. |
+| 25 | JSON/SARIF schemas | partial | Finding/config schemas validated; official SARIF validation pending. |
+| 26 | Issue dry-run | pass | Preview bodies and stable fingerprints unit-tested; publication not implemented. |
+| 27 | Evaluation scoring | pass | Known IDs and explicit adjudication scoring tests. |
+| 28 | Missing host fallback | partial | Manual packaged instructions; no actual generic-host run. |
+| 29 | Single-agent operation | pass | All development and deterministic use without subagents. |
+| 30 | Simulated multiworker scheduling | pass | DAG, exclusivity, pressure and admission tests. |
+| 31 | Target unchanged | pass | Snapshot assertion for normal source-only audit. |
+| 32 | Credential isolation | blocked | No hostile-target sandbox implementation shipped. |
+| 33 | README quick start | pass | Fresh wheel CLI, sample audit exit 3 and skill install reproduced. |
+| 34 | Partial reports | pass | Explicit partial status, unfinished tasks and limitations. |
+| 35 | Compatibility accuracy | partial | No unexecuted compatibility advertised; complete external review pending. |

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SourceWitness finding 1.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "fingerprint",
+    "title",
+    "category",
+    "root_cause",
+    "description",
+    "severity",
+    "confidence",
+    "verification_status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root_cause": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "severity": {
+      "enum": [
+        "critical",
+        "high",
+        "informational",
+        "low",
+        "medium"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "uncertain",
+        "supported",
+        "strong"
+      ]
+    },
+    "verification_status": {
+      "enum": [
+        "duplicate",
+        "false-positive",
+        "independently-verified",
+        "informational",
+        "performance-verified",
+        "reproduced",
+        "requires-investigation",
+        "self-verified",
+        "source-verified",
+        "specification-verified",
+        "supported"
+      ]
+    },
+    "path": {
+      "type": "string"
+    },
+    "line": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

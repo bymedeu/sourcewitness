@@ -1,0 +1,54 @@
+{
+  "static_analysis": {
+    "status": "completed",
+    "diagnostics": 1,
+    "output": "<workspace>/sample.cpp:1:39: warning: Dereference of null pointer (loaded from variable 'p') [core.NullDereference]\n    1 | int main() { int *p = nullptr; return *p; }\n      |                                       ^~\n<workspace>/sample.cpp:1:14: note: 'p' initialized to a null pointer value\n    1 | int main() { int *p = nullptr; return *p; }\n      |              ^~~~~~\n<workspace>/sample.cpp:1:39: note: Dereference of null pointer (loaded from variable 'p')\n    1 | int main() { int *p = nullptr; return *p; }\n      |                                       ^~\n1 warning generated.\n"
+  },
+  "correct_control": {
+    "status": "completed",
+    "diagnostics": 0
+  },
+  "failed_build": {
+    "status": "failed",
+    "accurately_reported": true
+  },
+  "cmake_ctest": "passed",
+  "sanitizer": {
+    "status": "failed",
+    "detected": true
+  },
+  "fuzz_reproduction": {
+    "status": "failed",
+    "detected": true
+  },
+  "timeout": {
+    "status": "timeout"
+  },
+  "aggregate_cpu": {
+    "cpu_seconds": 1.803472,
+    "wall_seconds": 3.1848483870003292,
+    "quota_cpu_equivalents": 0.56,
+    "maximum_cpu_seconds_with_tolerance": 2.0835150967201845,
+    "throttled_periods": 31
+  },
+  "process_cleanup": "passed",
+  "benchmark": {
+    "description": "volatile integer accumulation; synthetic smoke test, no optimization comparison",
+    "iterations": 1000000,
+    "samples_ns": [
+      1800385,
+      2230808,
+      1002289,
+      1968470,
+      1999938
+    ],
+    "compiler": "Clang 23.1.1",
+    "flags": [
+      "-std=c++17",
+      "-O2"
+    ],
+    "cpu_quota": "56000 100000",
+    "warmup": "none; smoke test only",
+    "repetitions": 5
+  }
+}

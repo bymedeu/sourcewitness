@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "toolkit_version": "0.1.0.dev0",
+  "status": "partial",
+  "config": {
+    "depth": "deep",
+    "execution": "source-only",
+    "modification_policy": "audit-only",
+    "objectives": [
+      "all"
+    ],
+    "cpu_max_percent": 80,
+    "cpu_target_percent": 70,
+    "memory_soft_percent": 70,
+    "memory_max_percent": 80,
+    "max_workers": 6,
+    "compile_jobs": 1,
+    "wall_seconds": 3600,
+    "tool_seconds": 120,
+    "disk_bytes": 2147483648,
+    "enforcement": "strict"
+  },
+  "target": {
+    "revision": null,
+    "snapshot": "2a34fe2806880b05d883ec59831f8f7b35e2265ac8a5788c87f73857ff69202b"
+  },
+  "repository": {
+    "files": [
+      {
+        "path": "null_read.cpp",
+        "size": 52,
+        "cpp": true
+      }
+    ],
+    "build_systems": [],
+    "snapshot": "2a34fe2806880b05d883ec59831f8f7b35e2265ac8a5788c87f73857ff69202b",
+    "revision": null,
+    "truncated": false,
+    "skipped": [],
+    "cpp_files": 1
+  },
+  "resources": {
+    "backend": "cgroup-v2",
+    "hard_limit_verified": true,
+    "quota": "56000 100000",
+    "coverage": "original fixture commands in dedicated systemd service; external agent excluded"
+  },
+  "tasks": [
+    {
+      "id": "context",
+      "depends_on": [],
+      "state": "investigated",
+      "note": "Inventory only; semantic understanding requires agent review."
+    },
+    {
+      "id": "baseline",
+      "depends_on": [
+        "context"
+      ],
+      "state": "not-investigated",
+      "note": "Requires agent investigation or authorized tools."
+    },
+    {
+      "id": "contracts",
+      "depends_on": [
+        "baseline"
+      ],
+      "state": "not-investigated",
+      "note": "Requires agent investigation or authorized tools."
+    },
+    {
+      "id": "cross-module-review",
+      "depends_on": [
+        "contracts"
+      ],
+      "state": "not-investigated",
+      "note": "Requires agent investigation or authorized tools."
+    },
+    {
+      "id": "error-paths",
+      "depends_on": [
+        "cross-module-review"
+      ],
+      "state": "not-investigated",
+      "note": "Requires agent investigation or authorized tools."
+    },
+    {
+      "id": "experiments",
+      "depends_on": [
+        "error-paths"
+      ],
+      "state": "not-investigated",
+      "note": "Requires agent investigation or authorized tools."
+    },
+    {
+      "id": "adversarial-verification",
+      "depends_on": [
+        "experiments"
+      ],
+      "state": "not-investigated",
+      "note": "Requires agent investigation or authorized tools."
+    },
+    {
+      "id": "variant-analysis",
+      "depends_on": [
+        "adversarial-verification"
+      ],
+      "state": "not-investigated",
+      "note": "Requires agent investigation or authorized tools."
+    }
+  ],
+  "findings": [
+    {
+      "title": "Unconditional null pointer dereference",
+      "category": "correctness",
+      "root_cause": "Unconditional dereference of an explicitly null pointer",
+      "description": "The original fixture initializes p to nullptr and then evaluates *p without changing p. The executed Clang analyzer reports core.NullDereference. This is a deliberately seeded development defect, not an external project finding.",
+      "path": "null_read.cpp",
+      "line": 4,
+      "severity": "high",
+      "confidence": "strong",
+      "verification_status": "self-verified",
+      "evidence": [
+        "scripts/real_integration.py reconstructs the semantically equivalent compact source and executes Clang 23.1.1 under cgroups.",
+        "docs/real-integration-results.json records the actual warning and command completion.",
+        "Source-level self-verification: p is initialized null and no intervening operation changes it before indirection."
+      ],
+      "reproduction": "Run scripts/real_integration.py in the dedicated resource-constrained service documented in docs/resources.md.",
+      "limitations": [
+        "Self-verification, not independent review.",
+        "The remaining Deep tasks are unfinished."
+      ],
+      "fingerprint": "eaf7b56cfe2b3a963c90147e5f84310b225171bc89b1788110d7e3fe52b7a864",
+      "id": "SW-eaf7b56cfe2b",
+      "schema_version": "1.0"
+    }
+  ],
+  "executions": [],
+  "wall_seconds": 0.0008488960002068779,
+  "limitations": [
+    "Deliberately seeded development fixture; no real-world effectiveness claim.",
+    "Deep task graph remains partial; only the narrow defect was investigated.",
+    "No independent agent verification was performed."
+  ]
+}

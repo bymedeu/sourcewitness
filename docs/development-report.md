@@ -1,0 +1,31 @@
+# Development self-audit
+
+Single-agent development and adversarial self-review; no independent AI reviewer was used.
+
+Confirmed defects corrected:
+
+1. Linux memory.max normalizes to page boundaries. Exact byte readback initially rejected valid enforcement.
+   Limits are now rounded down before application. Real integration rerun passed.
+2. cgroup.kill completes asynchronously. Returning immediately left transient live descendants.
+   The runner now waits for populated=0 with a bounded cleanup deadline; real nested-child test passed.
+3. An arbitrary directory could initially mimic control files. Boundary construction now requires the kernel
+   cgroup hierarchy and v2 controller metadata; an ordinary-directory regression test rejects it.
+4. Reingesting verified evidence for an existing candidate initially preserved the unverified record.
+   Deduplication now promotes evidence-bearing verified status and preserves status history; regression test passes.
+5. Source evidence could initially be a string instead of the schema-required array. Type validation and regression added.
+6. Concurrent sessions could select different parent boundaries. A per-user locked registry now rejects a second
+   live parent; its concurrent-process validation remains incomplete.
+
+Unsuccessful experiments: initial tests needed installed package/PYTHONPATH; first real execution failed on memory
+readback; second failed on asynchronous cleanup. Both resource failures led to fixes rather than weaker assertions.
+A disposable PyYAML 6.0.2 install attempted a source build on Python 3.14; it was cancelled. Schema validation uses
+prebuilt dependencies only. No global dependencies or compilers were changed.
+
+See real-integration-results.json for measured outcomes. The benchmark is a noisy synthetic smoke test, with no
+warmup or optimization comparison, and must not support performance claims. Static diagnostics remain candidates
+until separately verified. A seeded null dereference was additionally self-verified by complete source reasoning.
+
+Outstanding release blockers: shared-session stress tests; Windows backend; true untrusted-code sandbox;
+pressure monitoring; disk limits; broad fixtures and held-out evaluation; real host/model testing; FuzzTest/Mull/coverage
+integration; advanced adapters; complete schemas; secret/dependency scanning; native host installers; issue publication;
+state migration/resume; and more domain-specific skill evaluation. The full requested initial release is not complete.

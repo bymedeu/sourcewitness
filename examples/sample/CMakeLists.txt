@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(sourcewitness_sample LANGUAGES CXX)
+enable_testing()
+add_executable(sample main.cpp)
+target_compile_features(sample PRIVATE cxx_std_17)
+add_test(NAME sample COMMAND sample)

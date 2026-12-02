@@ -1,0 +1,18 @@
+# SourceWitness 0.1.0-dev.0
+
+An experimental development preview, **not completion of the planned v0.1.0 release**.
+
+Includes 46 portable C++ investigation entrypoints, a dependency-free Python CLI, bounded source inventory,
+partial audit plans, finding normalization/deduplication, Markdown/JSON/SARIF, explicit adjudication scoring,
+simulated dependency scheduling and trusted Linux cgroup execution.
+
+Executed: 25 unit tests; skill metadata/reference and YAML checks; config/finding schema validation;
+fresh-wheel installation; real Clang analyzer/ASan/libFuzzer reproduction; CMake/CTest sample;
+correct control; failed compiler invocation; timeout and nested process cleanup; aggregate fractional CPU experiment;
+five synthetic benchmark samples. Exact results are in docs/real-integration-results.json.
+
+No model-based effectiveness evaluation or native host discovery was executed. Windows enforcement,
+Mull/FuzzTest/coverage adapters, hostile-target sandboxing, pressure monitoring, disk quotas, broad held-out evaluation,
+fully automated audit orchestration and GitHub issue publication remain unfinished. See the 35-item acceptance ledger.
+
+The bootstrap audit returns partial status deliberately. Semantic investigation requires your coding agent.

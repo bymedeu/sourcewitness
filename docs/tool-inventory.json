@@ -1,0 +1,278 @@
+[
+  {
+    "name": "clang-tidy",
+    "bundled": false,
+    "integration_status": "command-builder; no real execution",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "clang-static-analyzer",
+    "bundled": false,
+    "integration_status": "real original-fixture experiment",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "scan-build",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "cppcheck",
+    "bundled": false,
+    "integration_status": "command-builder; no real execution",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "gcc-analyzer",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "CodeQL",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "Semgrep",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "IWYU",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "compiler-warnings",
+    "bundled": false,
+    "integration_status": "real original-fixture experiment",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "ASan",
+    "bundled": false,
+    "integration_status": "real original-fixture experiment",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "UBSan",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "LSan",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "MSan",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "TSan",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "Valgrind-Memcheck",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "Helgrind",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "DRD",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "CTest",
+    "bundled": false,
+    "integration_status": "real original-fixture experiment",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "GoogleTest",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "Catch2",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "FuzzTest",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "libFuzzer",
+    "bundled": false,
+    "integration_status": "real original-fixture experiment",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "AFL++",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "Mull",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "gcov",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "gcovr",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "llvm-profdata",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "llvm-cov",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "Google-Benchmark",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "perf",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "Callgrind",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "Cachegrind",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "Massif",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "heaptrack",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "hyperfine",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "optimization-reports",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "CMake",
+    "bundled": false,
+    "integration_status": "real original-fixture experiment",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "Ninja",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "Conan",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "vcpkg",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "include-tracing",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "cmake-lint",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "CBMC",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "KLEE",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "complexity-metrics",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  },
+  {
+    "name": "license-scanning",
+    "bundled": false,
+    "integration_status": "catalogued; not integrated",
+    "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
+  }
+]

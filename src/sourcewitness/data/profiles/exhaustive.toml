@@ -1,0 +1,4 @@
+depth = "exhaustive"
+execution = "source-only"
+modification_policy = "audit-only"
+objectives = ["all"]

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SourceWitness configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "depth": {
+      "enum": [
+        "quick",
+        "standard",
+        "deep",
+        "exhaustive"
+      ]
+    },
+    "execution": {
+      "enum": [
+        "source-only",
+        "tool-assisted",
+        "experimental"
+      ]
+    },
+    "modification_policy": {
+      "enum": [
+        "audit-only",
+        "audit-and-fix"
+      ]
+    },
+    "enforcement": {
+      "enum": [
+        "strict",
+        "best-effort"
+      ]
+    },
+    "cpu_max_percent": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 80
+    },
+    "cpu_target_percent": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 80
+    },
+    "memory_soft_percent": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 80
+    },
+    "memory_max_percent": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 80
+    },
+    "max_workers": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "compile_jobs": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "wall_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tool_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "disk_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "objectives": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "algorithms",
+          "all",
+          "architecture",
+          "bugs",
+          "build",
+          "cleanliness",
+          "conventions",
+          "correctness",
+          "dependencies",
+          "documentation",
+          "fuzzing",
+          "maintainability",
+          "memory",
+          "modern-cpp",
+          "mutation",
+          "numerical",
+          "performance",
+          "portability",
+          "quality",
+          "regression",
+          "reliability",
+          "security",
+          "specification",
+          "testing"
+        ]
+      }
+    }
+  }
+}
