@@ -1,0 +1,32 @@
+# Explicit project policy: intentional defect specimens are not product code.
+# Complexity metrics remain visible investigation signals, not defect oracles.
+repos:
+  - repo: local
+    hooks:
+      - id: format-python
+        name: Python formatting
+        language: system
+        entry: ruff format
+        types: [python]
+        stages: [pre-commit]
+      - id: cppcheck
+        name: C++ static analysis (correct examples)
+        language: system
+        entry: cppcheck --enable=warning,performance,portability --error-exitcode=1
+        types_or: [c, c++]
+        exclude: ^examples/repro/
+        require_serial: true
+        stages: [pre-push]
+      - id: complexity-evidence
+        name: Complexity investigation signals
+        language: system
+        entry: python3 scripts/complexity_report.py
+        types_or: [python, c, c++]
+        require_serial: true
+        stages: [pre-push]
+      - id: ruff-check
+        name: Python lint
+        language: system
+        entry: ruff check
+        types: [python]
+        stages: [pre-push]
