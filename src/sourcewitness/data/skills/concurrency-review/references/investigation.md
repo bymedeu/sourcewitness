@@ -40,3 +40,36 @@ A race-free atomic sequence can still have a logical race. Do not promote an obs
 Record revision, configuration, input, expected relation, observation, tool version when used,
 termination reason, reproduction command and evidence limitations. If no execution was authorized,
 provide complete source-level reasoning or retain the item as a candidate.
+
+## Build the synchronization argument
+
+For each shared object record its owner, readers, writers, synchronization mechanism and shutdown rule.
+A lock protecting only writes does not synchronize unlocked non-atomic reads. An atomic flag does not make
+surrounding non-atomic state safe unless the required happens-before relation is established.
+Draw the producer's writes, publication operation, observation and consumer's reads in execution order.
+For relaxed atomics, explain which invariant needs atomicity alone and which needs visibility ordering.
+
+For locks, build a directed acquisition graph from actual nested acquisitions. Include callbacks and destructors:
+code holding a lock can invoke an external operation that reenters the same object or obtains another lock.
+For condition variables, state the predicate and identify every operation that can make it true. Inspect wait
+loops for spurious wakeups, cancellation and destruction while a waiter still references state.
+
+## Choose a reproducible experiment
+
+Use barriers/latches or a controllable dependency to align threads at the disputed transition. Avoid sleep-based
+proofs: a timing-sensitive test that passes once does not disprove a race. Run TSan separately from ASan and
+record which synchronization libraries/instrumented code it can observe. Helgrind/DRD and TSan have different
+models and instrumentation constraints; agreement improves evidence but does not prove thread safety.
+
+Distinguish these outcomes:
+
+- Data race: conflicting unsynchronized accesses violating language requirements.
+- Logical race: a legal interleaving breaks a higher-level contract, even if individual accesses are atomic.
+- Deadlock: a reachable cycle of dependencies prevents progress.
+- Starvation: some participant cannot make progress under relevant scheduling assumptions.
+- Contention or false sharing: a measured performance cost, requiring a representative workload.
+
+Quick: trace one shared object's access discipline. Standard: include shutdown/cancellation and lock order.
+Deep: follow cross-module callbacks, publication, lifetime and deterministic interleavings, then challenge each
+candidate with actual synchronization and reachability. Exhaustive: broaden schedules, worker counts, failure
+injection and bounded models as technically applicable. Never label a clean sanitizer run proof of correctness.
