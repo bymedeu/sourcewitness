@@ -126,7 +126,7 @@ class CoreTests(unittest.TestCase):
             source = Path(temp) / "a;echo.cpp"
             source.write_text("int main() {}")
             for tool in ["warnings", "clang-analyzer", "clang-tidy", "cppcheck"]:
-                self.assertIn(str(source), command(tool, source))
+                self.assertIn(str(source.resolve()), command(tool, source))
             with self.assertRaises(ValueError):
                 command("mull", source)
 

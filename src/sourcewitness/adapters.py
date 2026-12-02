@@ -1,5 +1,6 @@
 """Pure command construction and diagnostic parsing; never launches tools."""
 
+import os
 import re
 import shutil
 from pathlib import Path
@@ -47,7 +48,7 @@ def command(tool: str, source: Path, standard="c++17") -> list[str]:
             "-Xanalyzer",
             "-analyzer-output=text",
             "-o",
-            "/dev/null",
+            os.devnull,
             f"-std={standard}",
             str(source),
         ]

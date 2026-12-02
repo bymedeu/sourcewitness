@@ -2,10 +2,14 @@ name: Portable checks
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+concurrency:
+  group: portable-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     strategy:
       max-parallel: 1
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python: ['3.11', '3.14']
