@@ -184,6 +184,30 @@ def scan_markdown(report: dict) -> str:
                     for directory in rating["database_top_level_directories"]
                 )
             )
+        header = rating["header_coverage"]
+        fraction = header["fraction"]
+        percent = f"{round(100 * fraction)}%" if fraction is not None else "n/a"
+        lines += [
+            "",
+            "### Header reachability (approximate)",
+            "",
+            (
+                f"- Headers reachable: {header['headers_reachable']} of"
+                f" {header['headers_total']} ({percent})"
+            ),
+            (
+                f"- Include directories:"
+                f" {len(header['include_directories']['under_root'])} under the"
+                f" root, {len(header['include_directories']['external'])} external"
+            ),
+        ]
+        for path in header["headers_unreachable"][:20]:
+            lines.append(f"  - {path}")
+        hidden = len(header["headers_unreachable"]) - 20
+        if hidden > 0:
+            lines.append(f"  - ... and {hidden} more (see scan.json)")
+        lines += ["", "#### Header approximation limitations", ""]
+        lines += [f"- {item}" for item in header["limitations"]]
         lines += ["", "### Rating limitations", ""]
         lines += [f"- {item}" for item in rating["limitations"]]
     lines += [

@@ -4,6 +4,8 @@ import os
 import re
 from pathlib import Path
 
+from .headers import approximate
+
 ROLES = frozenset({"translation-unit", "header", "other"})
 _WINDOWS_ABSOLUTE = re.compile(r"^[A-Za-z]:[\\/]")
 
@@ -162,8 +164,8 @@ def rate(inventory: dict, database: dict, root: Path) -> dict:
         uncompiled_directories[key] = uncompiled_directories.get(key, 0) + 1
     limitations = [
         (
-            "A file-level compile database cannot rate header coverage; headers are"
-            " recorded only when the database itself lists them."
+            "The file-level rating counts only database-listed files; header"
+            " reachability is approximated separately from recorded include paths."
         ),
         (
             "The database reflects only the build configurations recorded when it"
@@ -208,6 +210,7 @@ def rate(inventory: dict, database: dict, root: Path) -> dict:
             "compile_database_files": denominator,
             "fraction": fraction,
         },
+        "header_coverage": approximate(inventory, database, root),
         "inventory_translation_units": {
             "total": len(translation_units),
             "with_compile_command": sum(path in compiled for path in translation_units),
