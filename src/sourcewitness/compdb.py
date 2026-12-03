@@ -96,6 +96,27 @@ def load(path: Path) -> dict:
     return {"entries": entries, "duplicates": duplicates}
 
 
+def merge(databases: list[dict]) -> dict:
+    """Merge loaded databases; the first recorded spelling of a key wins."""
+    if not isinstance(databases, list) or not databases:
+        raise ValueError("merge expects a nonempty list of compile databases")
+    entries, duplicates, conflicts = {}, [], 0
+    for database in databases:
+        if (
+            not isinstance(database, dict)
+            or not isinstance(database.get("entries"), dict)
+            or not isinstance(database.get("duplicates"), list)
+        ):
+            raise ValueError("merge expects databases from load()")
+        for key, entry in database["entries"].items():
+            if key in entries:
+                conflicts += 1
+            else:
+                entries[key] = entry
+        duplicates.extend(database["duplicates"])
+    return {"entries": entries, "duplicates": duplicates, "conflicts": conflicts}
+
+
 def command_for(database: dict, source: Path) -> list[str]:
     if not isinstance(database, dict) or not isinstance(database.get("entries"), dict):
         raise ValueError("expected a compile database from load()")

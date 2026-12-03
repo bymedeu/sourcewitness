@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sourcewitness.compdb import _compile_parts, command_for, load, tool_argv
+from sourcewitness.compdb import _compile_parts, command_for, load, merge, tool_argv
 
 
 def write(root, entries):
@@ -270,6 +270,49 @@ class CompDbTests(unittest.TestCase):
         ]:
             with self.subTest(argv=argv), self.assertRaises(ValueError):
                 _compile_parts(argv)
+
+
+    def test_merge_databases(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            (root / "other").mkdir()
+            first = write(
+                root,
+                [
+                    {
+                        "directory": str(root),
+                        "file": "a.cpp",
+                        "command": "clang++ -c a.cpp",
+                    }
+                ],
+            )
+            second = write(
+                root / "other",
+                [
+                    {
+                        "directory": str(root),
+                        "file": "b.cpp",
+                        "command": "clang++ -c b.cpp",
+                    },
+                    {
+                        "directory": str(root),
+                        "file": "a.cpp",
+                        "command": "g++ -c a.cpp",
+                    },
+                ],
+            )
+            merged = merge([first, second])
+            self.assertEqual(
+                sorted(merged["entries"]),
+                sorted({*first["entries"], *second["entries"]}),
+            )
+            key = str(root / "a.cpp").replace(os.sep, "/")
+            self.assertEqual(merged["entries"][key]["arguments"][0], "clang++")
+            self.assertEqual(merged["conflicts"], 1)
+            self.assertEqual(merged["duplicates"], [])
+            for broken in [[], [first, "not-a-database"], ["not-a-database"], None]:
+                with self.subTest(broken=broken), self.assertRaises(ValueError):
+                    merge(broken)
 
 
 if __name__ == "__main__":
