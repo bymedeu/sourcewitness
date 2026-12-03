@@ -178,13 +178,15 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_symlinked_directory_exclusion_reported(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            real = root / "real"
-            real.mkdir()
-            (real / "linked.cc").write_text("int linked() { return 0; }\\n")
-            (root / "main.cpp").write_text("int main() { return 0; }\\n")
+            base = Path(temp)
+            root = base / "tgt"
+            root.mkdir()
+            outside = base / "outside"
+            outside.mkdir()
+            (outside / "linked.cc").write_text("int linked() { return 0; }\n")
+            (root / "main.cpp").write_text("int main() { return 0; }\n")
             try:
-                (root / "alias").symlink_to(real)
+                (root / "alias").symlink_to(outside)
             except OSError as exc:
                 # Some hosts (notably Windows without Developer Mode) refuse
                 # symlink creation; record the untested path instead of failing.
