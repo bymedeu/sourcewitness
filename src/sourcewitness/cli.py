@@ -8,6 +8,7 @@ from pathlib import Path
 from . import __version__
 from .adapters import capabilities, command, parse_diagnostics
 from .audit import create, ingest, investigate_tools, save
+from .compare import scan_diff
 from .config import load
 from .evaluation import score
 from .execution import Boundary, EnforcementUnavailable, run_trusted
@@ -52,6 +53,9 @@ def main(argv=None):
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--compile-db", type=Path, action="append", default=[])
     p.add_argument("--limit", type=int, default=10000)
+    p = sub.add_parser("scan-diff")
+    p.add_argument("before", type=Path)
+    p.add_argument("after", type=Path)
     p = sub.add_parser("report")
     p.add_argument("state", type=Path)
     p.add_argument(
@@ -150,6 +154,13 @@ def main(argv=None):
                 )
             )
             return 0 if result["status"] == "complete" else 3
+        elif action == "scan-diff":
+            result = scan_diff(
+                json.loads(args.before.read_text()),
+                json.loads(args.after.read_text()),
+            )
+            print(json.dumps(result, indent=2))
+            return 0 if not result["changed"] else 3
         elif action == "report":
             report = json.loads(args.state.read_text())
             if args.format == "markdown":

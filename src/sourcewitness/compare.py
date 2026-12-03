@@ -163,3 +163,120 @@ def already_published(previews: list[dict], issue_bodies: list[str]) -> dict:
         else:
             fresh.append(preview)
     return {"new": fresh, "duplicates": duplicates}
+
+
+def _scan(name, report):
+    if (
+        not isinstance(report, dict)
+        or report.get("schema_version") != "1.0"
+        or not isinstance(report.get("status"), str)
+        or not report["status"]
+        or not isinstance(report.get("target"), dict)
+        or "revision" not in report["target"]
+        or "snapshot" not in report["target"]
+        or not isinstance(report.get("repository"), dict)
+        or not isinstance(report["repository"].get("files"), list)
+        or not isinstance(report.get("rating"), (dict, type(None)))
+    ):
+        raise ValueError(
+            f"{name} must be a schema 1.0 scan report with repository, target"
+            " and rating"
+        )
+    files = {}
+    for item in report["repository"]["files"]:
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("path"), str)
+            or not item["path"]
+        ):
+            raise ValueError(
+                f"{name} repository files must be records with a nonempty path"
+            )
+        if item["path"] in files:
+            raise ValueError(f"{name} repository file paths must be unique")
+        files[item["path"]] = item
+    return report, files
+
+
+def _rating_paths(rating: dict, key: str) -> set:
+    if not isinstance(rating, dict):
+        return set()
+    value = rating.get(key)
+    if not isinstance(value, list):
+        return set()
+    return {path for path in value if isinstance(path, str)}
+
+
+def scan_diff(before: dict, after: dict) -> dict:
+    """Pure diff of two persisted scan reports; never rescans any target."""
+    before_report, before_files = _scan("before", before)
+    after_report, after_files = _scan("after", after)
+    added = sorted(set(after_files) - set(before_files))
+    removed = sorted(set(before_files) - set(after_files))
+    unchanged = len(set(before_files) & set(after_files))
+    before_rating = before_report["rating"] or {}
+    after_rating = after_report["rating"] or {}
+    newly_missing = sorted(
+        _rating_paths(after_rating, "missing_from_scan")
+        - _rating_paths(before_rating, "missing_from_scan")
+    )
+    resolved_missing = sorted(
+        _rating_paths(before_rating, "missing_from_scan")
+        - _rating_paths(after_rating, "missing_from_scan")
+    )
+    newly_uncompiled = sorted(
+        _rating_paths(after_rating, "uncompiled_translation_units")
+        - _rating_paths(before_rating, "uncompiled_translation_units")
+    )
+    resolved_uncompiled = sorted(
+        _rating_paths(before_rating, "uncompiled_translation_units")
+        - _rating_paths(after_rating, "uncompiled_translation_units")
+    )
+    changed = bool(
+        added
+        or removed
+        or newly_missing
+        or resolved_missing
+        or newly_uncompiled
+        or resolved_uncompiled
+        or before_report["target"] != after_report["target"]
+        or before_report["status"] != after_report["status"]
+        or before_rating.get("rating") != after_rating.get("rating")
+    )
+    return {
+        "target": {
+            "before_revision": before_report["target"]["revision"],
+            "after_revision": after_report["target"]["revision"],
+            "before_snapshot": before_report["target"]["snapshot"],
+            "after_snapshot": after_report["target"]["snapshot"],
+        },
+        "status": {"before": before_report["status"], "after": after_report["status"]},
+        "files": {"added": added, "removed": removed, "unchanged": unchanged},
+        "rating": {
+            "before": before_rating.get("rating"),
+            "after": after_rating.get("rating"),
+            "newly_missing_from_scan": newly_missing,
+            "resolved_missing_from_scan": resolved_missing,
+            "newly_uncompiled_translation_units": newly_uncompiled,
+            "resolved_uncompiled_translation_units": resolved_uncompiled,
+        },
+        "changed": changed,
+        "summary": {
+            "files_added": len(added),
+            "files_removed": len(removed),
+            "newly_missing_from_scan": len(newly_missing),
+            "resolved_missing_from_scan": len(resolved_missing),
+            "newly_uncompiled_translation_units": len(newly_uncompiled),
+            "resolved_uncompiled_translation_units": len(resolved_uncompiled),
+        },
+        "limitations": [
+            (
+                "A file absent from the later scan was not necessarily deleted;"
+                " inventories are point-in-time."
+            ),
+            (
+                "Equal snapshots cover inventoried files only; excluded, skipped"
+                " and oversized files are outside the snapshot."
+            ),
+        ],
+    }

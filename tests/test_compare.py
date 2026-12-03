@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from sourcewitness.audit import create
-from sourcewitness.compare import MARKER, already_published, compare
+from sourcewitness.compare import MARKER, already_published, compare, scan_diff
 from sourcewitness.config import Config
 from sourcewitness.findings import normalize
 from sourcewitness.reporting import issue_preview
@@ -331,6 +331,129 @@ class CompareTests(unittest.TestCase):
         result = already_published(previews, [previews[0]["body"]])
         self.assertEqual(result["new"], [])
         self.assertEqual(result["duplicates"][0]["existing_issue_index"], 0)
+
+
+def scan_report(
+    files, rating=None, revision=None, snapshot="0" * 64, status="complete"
+):
+    return {
+        "schema_version": "1.0",
+        "status": status,
+        "target": {"revision": revision, "snapshot": snapshot},
+        "repository": {
+            "files": [{"path": path, "role": "translation-unit"} for path in files]
+        },
+        "rating": rating,
+    }
+
+
+class ScanDiffTests(unittest.TestCase):
+    def test_reports_added_and_removed_files(self):
+        before = scan_report(["a.cc", "b.cc"])
+        after = scan_report(["b.cc", "c.cc"], snapshot="1" * 64)
+        result = scan_diff(before, after)
+        self.assertEqual(result["files"]["added"], ["c.cc"])
+        self.assertEqual(result["files"]["removed"], ["a.cc"])
+        self.assertEqual(result["files"]["unchanged"], 1)
+        self.assertTrue(result["changed"])
+        self.assertEqual(result["rating"]["before"], None)
+        self.assertEqual(result["rating"]["after"], None)
+        self.assertEqual(result["target"]["before_snapshot"], "0" * 64)
+        self.assertEqual(result["target"]["after_snapshot"], "1" * 64)
+
+    def test_identical_reports_are_unchanged(self):
+        before = scan_report(["a.cc"])
+        result = scan_diff(before, scan_report(["a.cc"]))
+        self.assertFalse(result["changed"])
+        self.assertEqual(result["summary"]["files_added"], 0)
+        self.assertEqual(result["summary"]["newly_uncompiled_translation_units"], 0)
+
+    def test_rating_transitions(self):
+        rated = {
+            "rating": 100,
+            "missing_from_scan": ["x.cc"],
+            "uncompiled_translation_units": ["y.cc"],
+        }
+        before = scan_report(["a.cc"])
+        after = scan_report(["a.cc"], rating=rated)
+        result = scan_diff(before, after)
+        self.assertTrue(result["changed"])
+        self.assertEqual(result["rating"]["before"], None)
+        self.assertEqual(result["rating"]["after"], 100)
+        self.assertEqual(result["rating"]["newly_missing_from_scan"], ["x.cc"])
+        self.assertEqual(
+            result["rating"]["newly_uncompiled_translation_units"], ["y.cc"]
+        )
+        reverse = scan_diff(after, before)
+        self.assertEqual(reverse["rating"]["resolved_missing_from_scan"], ["x.cc"])
+        self.assertEqual(
+            reverse["rating"]["resolved_uncompiled_translation_units"], ["y.cc"]
+        )
+
+    def test_malformed_scan_reports_rejected(self):
+        good = scan_report(["a.cc"])
+        for bad in [
+            None,
+            {},
+            {"schema_version": "2.0"},
+            {"schema_version": "1.0", "repository": {"files": []}},
+            {
+                "schema_version": "1.0",
+                "status": "complete",
+                "repository": {"files": []},
+                "rating": None,
+            },
+            {
+                "schema_version": "1.0",
+                "status": "complete",
+                "target": {"revision": None, "snapshot": "0" * 64},
+                "repository": {"files": [{"path": "", "role": "other"}]},
+                "rating": None,
+            },
+            {
+                "schema_version": "1.0",
+                "status": "complete",
+                "target": {"revision": None, "snapshot": "0" * 64},
+                "repository": {
+                    "files": [
+                        {"path": "a.cc", "role": "translation-unit"},
+                        {"path": "a.cc", "role": "translation-unit"},
+                    ]
+                },
+                "rating": None,
+            },
+        ]:
+            with self.subTest(candidate=bad), self.assertRaises(ValueError):
+                scan_diff(bad, good)
+
+    def test_cli_exit_codes(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+
+        from sourcewitness.cli import main
+
+        with tempfile.TemporaryDirectory() as temp:
+            first = Path(temp) / "first.json"
+            second = Path(temp) / "second.json"
+            first.write_text(json.dumps(scan_report(["a.cc"])), encoding="utf-8")
+            second.write_text(json.dumps(scan_report(["a.cc"])), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["scan-diff", str(first), str(second)]), 0)
+            third = Path(temp) / "third.json"
+            third.write_text(
+                json.dumps(scan_report(["a.cc", "b.cc"], snapshot="1" * 64)),
+                encoding="utf-8",
+            )
+            with contextlib.redirect_stdout(io.StringIO()) as captured:
+                self.assertEqual(main(["scan-diff", str(first), str(third)]), 3)
+            result = json.loads(captured.getvalue())
+            self.assertEqual(result["summary"]["files_added"], 1)
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(
+                    main(["scan-diff", str(first), str(first / "absent.json")]), 2
+                )
 
 
 if __name__ == "__main__":
