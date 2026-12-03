@@ -131,8 +131,8 @@ def scan_markdown(report: dict) -> str:
         "",
     ]
     rating = report["rating"]
-    if rating is None:
-        lines += ["Unrated: no compile database available."]
+    if rating is None or rating["rating"] is None:
+        lines += ["Unrated: no compile-database files were rated (see limitations)."]
     else:
         coverage = rating["coverage"]
         units = rating["inventory_translation_units"]

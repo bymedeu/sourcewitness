@@ -3,8 +3,14 @@
 An experimental development preview, **not completion of the planned v0.1.0 release**.
 
 Includes 46 portable C++ investigation entrypoints, a dependency-free Python CLI, bounded source inventory,
-partial audit plans, finding normalization/deduplication, Markdown/JSON/SARIF, explicit adjudication scoring,
-simulated dependency scheduling and trusted Linux cgroup execution.
+deterministic source scanning with compile-database coverage rating, partial audit plans, finding normalization/deduplication,
+Markdown/JSON/SARIF, explicit adjudication scoring, simulated dependency scheduling and trusted Linux cgroup execution.
+
+Scanner v1 (development preview): `sourcewitness scan` inventories a source tree read-only, excludes build trees
+by generic markers with transparent reporting, classifies files by language and C/C++ role, auto-detects and merges
+compile databases, and emits a coverage rating that canonicalizes Windows 8.3 short paths and case. Executed against
+a real large C++ checkout (github.com/esa/stng): 3,641 files, two merged databases, rating 99, warm scans 1.65-1.68 s.
+Acceptance record: docs/scanner-v1.md.
 
 Executed: 25 unit tests; skill metadata/reference and YAML checks; config/finding schema validation;
 fresh-wheel installation; real Clang analyzer/ASan/libFuzzer reproduction; CMake/CTest sample;

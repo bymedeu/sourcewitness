@@ -28,3 +28,9 @@ clang-tidy and Cppcheck: command builders and parser tests only; full integratio
 CMake/CTest: sample project supplied; build execution is recorded separately when performed.
 Mull, FuzzTest, Google Benchmark, coverage, CodeQL, Semgrep, Valgrind, perf, CBMC and KLEE: no working
 integrated adapter claim. Installed executable detection must not be interpreted as support.
+
+Scanner v1: executed against a real large C++ checkout of github.com/esa/stng on Windows Python 3.14:
+3,641 inventoried files, two merged compile databases (677 entries), Windows 8.3 short-path
+canonicalization exercised against long-path scans, coverage rating 99, warm scans 1.65-1.68 s
+(cold-cache runs up to 72.9 s on this host). POSIX execution against the target was not performed;
+portability is unit-tested only on Windows here. Details and acceptance: docs/scanner-v1.md.

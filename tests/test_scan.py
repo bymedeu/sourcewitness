@@ -66,7 +66,23 @@ class ScanTests(unittest.TestCase):
         self.assertTrue(
             any("No compile database" in item for item in report["limitations"])
         )
-        self.assertIn("Unrated: no compile database available.", (self.output / "scan.md").read_text())
+        self.assertIn(
+            "Unrated: no compile-database files were rated (see limitations).",
+            (self.output / "scan.md").read_text(),
+        )
+
+    def test_empty_database_renders_unrated(self):
+        (self.root / "compile_commands.json").write_text("[]", encoding="utf-8")
+        code, _ = self.scan()
+        self.assertEqual(code, 0)
+        report = self.read_report()
+        self.assertIsNotNone(report["rating"])
+        self.assertIsNone(report["rating"]["rating"])
+        text = (self.output / "scan.md").read_text()
+        self.assertIn(
+            "Unrated: no compile-database files were rated (see limitations).", text
+        )
+        self.assertNotIn("None/100", text)
 
     def test_explicit_database_overrides_detection(self):
         other = Path(self.temporary.name).resolve() / "elsewhere"

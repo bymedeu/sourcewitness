@@ -23,5 +23,13 @@ Clang-style diagnostics as unverified candidates. `run-trusted` requires an exis
 `--trust-target`; see resource documentation. Tool-assisted audits require an explicit configuration plus
 `--tool clang-analyzer --trust-target --cgroup-parent /sys/fs/cgroup/DELEGATION`.
 
+`sourcewitness scan TARGET --output DIR [--compile-db PATH] [--limit N]` inventories a source tree
+read-only, auto-detects `compile_commands.json` files outside excluded build trees, merges them and writes
+`scan.json` plus `scan.md` with an inventory coverage rating (0-100). Build trees are excluded by marker files
+(`CMakeCache.txt`, `build.ninja`, `.ninja_deps`, `.ninja_log`, `meson-private/`) and every exclusion is reported.
+Explicit `--compile-db` overrides detection; a scan without any database completes unrated. Recorded paths are
+canonicalized through symlinks, case and Windows 8.3 short names. Exit 0 is a complete scan, 3 a limit-truncated
+partial scan, 2 invalid input. Scan outputs must be outside the target, and the rating never claims semantic review.
+
 `evaluate experiment.json` scores explicit known/predicted IDs and manually adjudicated matches.
-No GitHub writes, model requests, native subagents, automated fixes, comparison or resume commands ship yet.
+No GitHub writes, model requests, native subagents, automated fixes, audit-state comparison CLI or resume commands ship yet.
