@@ -129,10 +129,14 @@ def rate(inventory: dict, database: dict, root: Path) -> dict:
     denominator = len(matched) + len(missing)
     fraction = len(matched) / denominator if denominator else 0.0
     limitations = [
-        "A file-level compile database cannot rate header coverage; headers are"
-        " recorded only when the database itself lists them.",
-        "The database reflects only the build configurations recorded when it was"
-        " generated; unconfigured or excluded targets remain invisible.",
+        (
+            "A file-level compile database cannot rate header coverage; headers are"
+            " recorded only when the database itself lists them."
+        ),
+        (
+            "The database reflects only the build configurations recorded when it"
+            " was generated; unconfigured or excluded targets remain invisible."
+        ),
         "A matched file is inventoried, not semantically reviewed.",
     ]
     if external:

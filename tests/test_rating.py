@@ -117,7 +117,9 @@ class RatingTests(unittest.TestCase):
             )
             result = rate(self.inventory, data, self.root)
         self.assertEqual(result["matched_files"], ["a.cc"])
-        self.assertEqual(result["external_files"], [str(other_root / "x.cc").replace(os.sep, "/")])
+        self.assertEqual(
+            result["external_files"], [str(other_root / "x.cc").replace(os.sep, "/")]
+        )
         self.assertEqual(result["compile_database"]["external_files"], 1)
         self.assertEqual(result["rating"], 100)
         self.assertTrue(
@@ -152,15 +154,15 @@ class RatingTests(unittest.TestCase):
     def test_uncompiled_translation_units_listed(self):
         result = rate(self.inventory, database(self.root, ["a.cc"]), self.root)
         self.assertEqual(result["uncompiled_translation_units"], ["b.cpp"])
-        self.assertEqual(result["inventory_translation_units"]["with_compile_command"], 1)
+        self.assertEqual(
+            result["inventory_translation_units"]["with_compile_command"], 1
+        )
 
     def test_unrated_when_no_files_under_root(self):
         with tempfile.TemporaryDirectory() as other:
             other_root = Path(other).resolve()
             make_tree(other_root, ["x.cc"])
-            data = database(
-                self.root, [(str(other_root / "x.cc"), str(other_root))]
-            )
+            data = database(self.root, [(str(other_root / "x.cc"), str(other_root))])
             result = rate(self.inventory, data, self.root)
         self.assertIsNone(result["rating"])
         self.assertEqual(result["coverage"]["fraction"], 0.0)
@@ -202,9 +204,8 @@ class RatingTests(unittest.TestCase):
             },
         ]
         for candidate in broken:
-            with self.subTest(candidate=candidate):
-                with self.assertRaises(ValueError):
-                    rate(candidate, data, self.root)
+            with self.subTest(candidate=candidate), self.assertRaises(ValueError):
+                rate(candidate, data, self.root)
 
     def test_database_validation(self):
         empty = {"files": [], "translation_units": 0}
@@ -218,9 +219,8 @@ class RatingTests(unittest.TestCase):
             {"entries": {"k": {"file": "f"}}, "duplicates": []},
         ]
         for candidate in broken:
-            with self.subTest(candidate=candidate):
-                with self.assertRaises(ValueError):
-                    rate(empty, candidate, self.root)
+            with self.subTest(candidate=candidate), self.assertRaises(ValueError):
+                rate(empty, candidate, self.root)
 
 
 if __name__ == "__main__":

@@ -123,8 +123,10 @@ def compare(baseline: dict, current: dict) -> dict:
         },
         "limitations": [
             "Comparison keys off root-cause fingerprints, which ignore line motion.",
-            "A finding absent from the current audit is not proof it was fixed, "
-            "only that it was not recorded; audits are partial.",
+            (
+                "A finding absent from the current audit is not proof it was fixed, "
+                "only that it was not recorded; audits are partial."
+            ),
         ],
     }
 

@@ -100,11 +100,14 @@ def scan_markdown(report: dict) -> str:
         "## Inventory",
         "",
         f"- Files: {len(repository['files'])} (skipped: {len(repository['skipped'])})",
-        f"- C++ translation units: {repository['translation_units']}"
-        f" (headers: {repository['headers']})",
+        (
+            f"- C++ translation units: {repository['translation_units']}"
+            f" (headers: {repository['headers']})"
+        ),
         "- Languages: "
         + ", ".join(
-            f"{name} {count}" for name, count in list(repository["languages"].items())[:8]
+            f"{name} {count}"
+            for name, count in list(repository["languages"].items())[:8]
         ),
         "",
         "## Excluded directories",
@@ -137,12 +140,16 @@ def scan_markdown(report: dict) -> str:
         coverage = rating["coverage"]
         units = rating["inventory_translation_units"]
         lines += [
-            f"- Rating: {rating['rating']}/100"
-            f" ({coverage['compiled_files_found']} of"
-            f" {coverage['compile_database_files']} compile-database files"
-            " inventoried)",
-            f"- Inventory translation units with commands: {units['with_compile_command']}"
-            f" of {units['total']}",
+            (
+                f"- Rating: {rating['rating']}/100"
+                f" ({coverage['compiled_files_found']} of"
+                f" {coverage['compile_database_files']} compile-database files"
+                " inventoried)"
+            ),
+            (
+                f"- Inventory translation units with commands:"
+                f" {units['with_compile_command']} of {units['total']}"
+            ),
             f"- Missing from scan: {len(rating['missing_from_scan'])}",
             f"- External entries: {len(rating['external_files'])}",
             f"- Uncompiled translation units: {len(rating['uncompiled_translation_units'])}",

@@ -29,7 +29,7 @@ class CompDbTests(unittest.TestCase):
                     }
                 ],
             )
-            (key, entry), = database["entries"].items()
+            ((key, entry),) = database["entries"].items()
             self.assertEqual(key, str(source).replace(os.sep, "/"))
             self.assertEqual(entry["file"], str(source))
             self.assertEqual(entry["arguments"], ["clang++", "-c", str(source)])
@@ -84,7 +84,7 @@ class CompDbTests(unittest.TestCase):
                     }
                 ],
             )
-            (key, entry), = database["entries"].items()
+            ((key, entry),) = database["entries"].items()
             self.assertTrue(key.endswith("src/a.cpp"))
             self.assertEqual(entry["file"], "src/a.cpp")
             self.assertEqual(
@@ -124,7 +124,7 @@ class CompDbTests(unittest.TestCase):
                     },
                 ],
             )
-            (key, entry), = database["entries"].items()
+            ((key, entry),) = database["entries"].items()
             self.assertEqual(entry["arguments"], ["clang++", "-c", "a.cpp"])
             self.assertEqual(database["duplicates"], [key])
             self.assertEqual(command_for(database, source), ["clang++", "-c", "a.cpp"])
@@ -206,7 +206,15 @@ class CompDbTests(unittest.TestCase):
             resolved = str(source)
             self.assertEqual(
                 tool_argv(database, "clang-tidy", source),
-                ["clang-tidy", resolved, "--", "-I", "include", "-DNDEBUG", "-std=c++17"],
+                [
+                    "clang-tidy",
+                    resolved,
+                    "--",
+                    "-I",
+                    "include",
+                    "-DNDEBUG",
+                    "-std=c++17",
+                ],
             )
             self.assertEqual(
                 tool_argv(database, "clang-analyzer", source),
@@ -270,7 +278,6 @@ class CompDbTests(unittest.TestCase):
         ]:
             with self.subTest(argv=argv), self.assertRaises(ValueError):
                 _compile_parts(argv)
-
 
     def test_merge_databases(self):
         with tempfile.TemporaryDirectory() as temp:

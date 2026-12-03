@@ -13,7 +13,8 @@ from .evaluation import score
 from .execution import Boundary, EnforcementUnavailable, run_trusted
 from .reporting import issue_preview, markdown, sarif, scan_markdown
 from .resources import capacity
-from .scan import create as create_scan, save as save_scan
+from .scan import create as create_scan
+from .scan import save as save_scan
 
 DATA = Path(__file__).parent / "data"
 

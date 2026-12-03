@@ -48,12 +48,17 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(code, 0)
         report = self.read_report()
         self.assertEqual(report["status"], "complete")
-        self.assertEqual(report["compile_databases"]["detected"], ["compile_commands.json"])
-        self.assertEqual(report["compile_databases"]["rated"], ["compile_commands.json"])
+        self.assertEqual(
+            report["compile_databases"]["detected"], ["compile_commands.json"]
+        )
+        self.assertEqual(
+            report["compile_databases"]["rated"], ["compile_commands.json"]
+        )
         self.assertEqual(report["rating"]["rating"], 100)
         self.assertEqual(report["rating"]["matched_files"], ["a.cc"])
         self.assertEqual(
-            json.loads(stdout), {"status": "complete", "scan": str(self.output / "scan.json")}
+            json.loads(stdout),
+            {"status": "complete", "scan": str(self.output / "scan.json")},
         )
         text = (self.output / "scan.md").read_text()
         self.assertIn("Rating: 100/100", text)
@@ -93,7 +98,9 @@ class ScanTests(unittest.TestCase):
         code, _ = self.scan("--compile-db", str(other / "compile_commands.json"))
         self.assertEqual(code, 0)
         report = self.read_report()
-        self.assertEqual(report["compile_databases"]["detected"], ["compile_commands.json"])
+        self.assertEqual(
+            report["compile_databases"]["detected"], ["compile_commands.json"]
+        )
         self.assertEqual(
             report["compile_databases"]["rated"],
             [(other / "compile_commands.json").as_posix()],
@@ -144,7 +151,9 @@ class ScanTests(unittest.TestCase):
 
     def test_toolkit_version_tracks_package_version(self):
         write_database(self.root, ["a.cc"])
-        self.assertEqual(create(self.root)["toolkit_version"], sourcewitness.__version__)
+        self.assertEqual(
+            create(self.root)["toolkit_version"], sourcewitness.__version__
+        )
 
 
 if __name__ == "__main__":

@@ -143,9 +143,7 @@ class CompareTests(unittest.TestCase):
         result = compare(
             state(findings=[finding(A)]),
             state(
-                findings=[
-                    finding(A, severity="high", verification_status="reproduced")
-                ]
+                findings=[finding(A, severity="high", verification_status="reproduced")]
             ),
         )
         self.assertEqual(result["summary"], {"resolved": 0, "new": 0, "unchanged": 1})
@@ -188,9 +186,7 @@ class CompareTests(unittest.TestCase):
                 "fuzz": {"baseline_state": None, "current_state": "not-investigated"},
             },
         )
-        self.assertEqual(
-            result["tasks"]["investigated"], {"baseline": 2, "current": 2}
-        )
+        self.assertEqual(result["tasks"]["investigated"], {"baseline": 2, "current": 2})
 
     def test_empty_states_and_limitations(self):
         result = compare(state(), state())
@@ -278,8 +274,7 @@ class CompareTests(unittest.TestCase):
                     {
                         "title": "Fresh bug",
                         "body": (
-                            f"two\n<!-- sourcewitness:{A} -->"
-                            f"<!-- sourcewitness:{B} -->"
+                            f"two\n<!-- sourcewitness:{A} --><!-- sourcewitness:{B} -->"
                         ),
                     }
                 ],
