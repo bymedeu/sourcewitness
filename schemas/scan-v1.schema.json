@@ -213,8 +213,11 @@
         "compile_database",
         "matched_files",
         "missing_from_scan",
+        "missing_in_excluded_trees",
         "external_files",
         "uncompiled_translation_units",
+        "uncompiled_translation_units_by_directory",
+        "database_top_level_directories",
         "coverage",
         "inventory_translation_units",
         "rating",
@@ -270,6 +273,12 @@
             "type": "string"
           }
         },
+        "missing_in_excluded_trees": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "external_files": {
           "type": "array",
           "items": {
@@ -277,6 +286,19 @@
           }
         },
         "uncompiled_translation_units": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "uncompiled_translation_units_by_directory": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "database_top_level_directories": {
           "type": "array",
           "items": {
             "type": "string"

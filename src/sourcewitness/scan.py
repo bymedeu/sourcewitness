@@ -27,6 +27,8 @@ def _merged_database(root: Path, requested: list, inventory: dict) -> tuple:
 
 def create(root: Path, databases=None, limit: int = 10000) -> dict:
     """Scan a source tree read-only; rating never executes recorded commands."""
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0:
+        raise ValueError("scan limit must be a positive integer")
     started = time.monotonic()
     root = Path(root).resolve(strict=True)
     inventory = discover(root, limit=limit)

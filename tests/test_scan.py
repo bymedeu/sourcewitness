@@ -115,6 +115,28 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(report["status"], "partial")
         self.assertTrue(report["repository"]["truncated"])
 
+    def test_nonpositive_limit_rejected(self):
+        for limit in ("0", "-3"):
+            with (
+                contextlib.redirect_stderr(io.StringIO()),
+                self.subTest(limit=limit),
+            ):
+                self.assertEqual(
+                    main(
+                        [
+                            "scan",
+                            str(self.root),
+                            "--output",
+                            str(self.output),
+                            "--limit",
+                            limit,
+                        ]
+                    ),
+                    2,
+                )
+        with self.assertRaises(ValueError):
+            create(self.root, limit=0)
+
     def test_missing_explicit_database_fails_closed(self):
         with contextlib.redirect_stderr(io.StringIO()):
             code = main(

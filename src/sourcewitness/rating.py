@@ -20,12 +20,13 @@ def _validated_inventory(inventory):
     if (
         not isinstance(inventory, dict)
         or not isinstance(inventory.get("files"), list)
+        or not isinstance(inventory.get("excluded_directories"), list)
         or isinstance(inventory.get("translation_units"), bool)
         or not isinstance(inventory.get("translation_units"), int)
     ):
         raise ValueError(
-            "expected an inventory from discovery.discover with files and a"
-            " translation_units count"
+            "expected an inventory from discovery.discover with files, a"
+            " translation_units count and excluded_directories"
         )
     files, folded = {}, {}
     for item in inventory["files"]:
@@ -43,7 +44,18 @@ def _validated_inventory(inventory):
             raise ValueError("inventory file paths must be unique")
         files[item["path"]] = item
         folded.setdefault(os.path.normcase(item["path"]), item["path"])
-    return files, folded
+    excluded = []
+    for item in inventory["excluded_directories"]:
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("path"), str)
+            or not item["path"]
+        ):
+            raise ValueError(
+                "inventory excluded_directories must be records with a nonempty path"
+            )
+        excluded.append(item["path"])
+    return files, folded, excluded
 
 
 def _validated_database(database):
@@ -84,6 +96,15 @@ def _absolute_posix(path: str) -> str:
     return path.replace(os.sep, "/").replace("\\", "/")
 
 
+def _top_level(path: str) -> str:
+    """First path component, or the empty string for root-level files."""
+    return path.split("/", 1)[0] if "/" in path else ""
+
+
+def _under_exclusion(path: str, roots) -> bool:
+    return any(path == root or path.startswith(root + "/") for root in roots)
+
+
 def _canonical(entry: dict, root: str) -> tuple[str, str]:
     """Resolve one database entry to ('under', rel) or ('external', absolute)."""
     file, directory = entry["file"], entry["directory"]
@@ -99,7 +120,7 @@ def _canonical(entry: dict, root: str) -> tuple[str, str]:
 
 def rate(inventory: dict, database: dict, root: Path) -> dict:
     """Compare scanned inventory against a compile database; never executes anything."""
-    files, folded = _validated_inventory(inventory)
+    files, folded, excluded = _validated_inventory(inventory)
     _validated_database(database)
     root = Path(root).resolve(strict=True)
     root_string = _realpath(str(root))
@@ -119,6 +140,12 @@ def rate(inventory: dict, database: dict, root: Path) -> dict:
             matched.append(folded[os.path.normcase(rel)])
         else:
             missing.append(rel)
+    missing_from_scan, missing_in_excluded = [], []
+    for rel in sorted(missing):
+        if _under_exclusion(rel, excluded):
+            missing_in_excluded.append(rel)
+        else:
+            missing_from_scan.append(rel)
     conflicts = database.get("conflicts")
     if not isinstance(conflicts, int) or isinstance(conflicts, bool):
         conflicts = 0
@@ -126,8 +153,13 @@ def rate(inventory: dict, database: dict, root: Path) -> dict:
         path for path, item in files.items() if item["role"] == "translation-unit"
     ]
     compiled = {rel for rel in matched}
-    denominator = len(matched) + len(missing)
+    denominator = len(matched) + len(missing_from_scan)
     fraction = len(matched) / denominator if denominator else 0.0
+    uncompiled = sorted(path for path in translation_units if path not in compiled)
+    uncompiled_directories = {}
+    for path in uncompiled:
+        key = _top_level(path)
+        uncompiled_directories[key] = uncompiled_directories.get(key, 0) + 1
     limitations = [
         (
             "A file-level compile database cannot rate header coverage; headers are"
@@ -143,6 +175,11 @@ def rate(inventory: dict, database: dict, root: Path) -> dict:
         limitations.append(
             "Entries outside the scan root are reported but excluded from the rating."
         )
+    if missing_in_excluded:
+        limitations.append(
+            "Database files under excluded directories are reported separately;"
+            " they fall outside the inventory policy and do not lower the rating."
+        )
     if not denominator:
         limitations.append(
             "No compile database files were located under the scan root; coverage is"
@@ -151,18 +188,21 @@ def rate(inventory: dict, database: dict, root: Path) -> dict:
     return {
         "compile_database": {
             "entries": len(database["entries"]),
-            "unique_files": denominator + len(external),
+            "unique_files": len(under) + len(external),
             "duplicates": len(database["duplicates"]),
             "alias_spells": aliases,
             "config_conflicts": conflicts,
             "external_files": len(external),
         },
         "matched_files": sorted(matched),
-        "missing_from_scan": sorted(missing),
+        "missing_from_scan": missing_from_scan,
+        "missing_in_excluded_trees": missing_in_excluded,
         "external_files": sorted(external),
-        "uncompiled_translation_units": sorted(
-            path for path in translation_units if path not in compiled
+        "uncompiled_translation_units": uncompiled,
+        "uncompiled_translation_units_by_directory": dict(
+            sorted(uncompiled_directories.items())
         ),
+        "database_top_level_directories": sorted({_top_level(rel) for rel in under}),
         "coverage": {
             "compiled_files_found": len(matched),
             "compile_database_files": denominator,

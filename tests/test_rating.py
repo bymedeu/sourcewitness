@@ -30,7 +30,11 @@ def inventory(paths):
             }
         )
         translation_units += role == "translation-unit"
-    return {"files": files, "translation_units": translation_units}
+    return {
+        "files": files,
+        "translation_units": translation_units,
+        "excluded_directories": [],
+    }
 
 
 def database(root: Path, entries):
@@ -134,8 +138,25 @@ class RatingTests(unittest.TestCase):
         )
         self.assertEqual(result["matched_files"], ["a.cc"])
         self.assertEqual(result["missing_from_scan"], ["d.cc"])
+        self.assertEqual(result["missing_in_excluded_trees"], [])
         self.assertEqual(result["coverage"]["fraction"], 0.5)
         self.assertEqual(result["rating"], 50)
+
+    def test_missing_under_excluded_tree_does_not_lower_rating(self):
+        data = database(self.root, ["a.cc", str(self.root / "gen" / "qrc_icons.cpp")])
+        inventory = dict(self.inventory)
+        inventory["excluded_directories"] = [
+            {"path": "gen", "reason": "build-tree", "marker": "CMakeCache.txt"}
+        ]
+        result = rate(inventory, data, self.root)
+        self.assertEqual(result["matched_files"], ["a.cc"])
+        self.assertEqual(result["missing_from_scan"], [])
+        self.assertEqual(result["missing_in_excluded_trees"], ["gen/qrc_icons.cpp"])
+        self.assertEqual(result["coverage"]["compile_database_files"], 1)
+        self.assertEqual(result["rating"], 100)
+        self.assertTrue(
+            any("excluded directories" in item for item in result["limitations"])
+        )
 
     def test_alias_spellings_resolved_to_one_file(self):
         alias = str(self.root / "alias-a.cc")
@@ -157,6 +178,8 @@ class RatingTests(unittest.TestCase):
         self.assertEqual(
             result["inventory_translation_units"]["with_compile_command"], 1
         )
+        self.assertEqual(result["uncompiled_translation_units_by_directory"], {"": 1})
+        self.assertEqual(result["database_top_level_directories"], [""])
 
     def test_unrated_when_no_files_under_root(self):
         with tempfile.TemporaryDirectory() as other:

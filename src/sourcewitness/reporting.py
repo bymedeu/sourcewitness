@@ -151,14 +151,39 @@ def scan_markdown(report: dict) -> str:
                 f" {units['with_compile_command']} of {units['total']}"
             ),
             f"- Missing from scan: {len(rating['missing_from_scan'])}",
+            (
+                f"- Missing in excluded trees:"
+                f" {len(rating['missing_in_excluded_trees'])}"
+            ),
             f"- External entries: {len(rating['external_files'])}",
             f"- Uncompiled translation units: {len(rating['uncompiled_translation_units'])}",
         ]
+        for path in rating["missing_in_excluded_trees"][:20]:
+            lines.append(f"  - {path}")
+        hidden = len(rating["missing_in_excluded_trees"]) - 20
+        if hidden > 0:
+            lines.append(f"  - ... and {hidden} more (see scan.json)")
         for path in rating["uncompiled_translation_units"][:20]:
             lines.append(f"  - {path}")
         hidden = len(rating["uncompiled_translation_units"]) - 20
         if hidden > 0:
             lines.append(f"  - ... and {hidden} more (see scan.json)")
+        if rating["uncompiled_translation_units_by_directory"]:
+            groups = ", ".join(
+                f"{directory or '.'} {count}"
+                for directory, count in rating[
+                    "uncompiled_translation_units_by_directory"
+                ].items()
+            )
+            lines.append(f"- Uncompiled by top-level directory: {groups}")
+        if rating["database_top_level_directories"]:
+            lines.append(
+                "- Top-level directories with recorded commands: "
+                + ", ".join(
+                    directory or "."
+                    for directory in rating["database_top_level_directories"]
+                )
+            )
         lines += ["", "### Rating limitations", ""]
         lines += [f"- {item}" for item in rating["limitations"]]
     lines += [
