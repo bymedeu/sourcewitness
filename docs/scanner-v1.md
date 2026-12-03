@@ -78,6 +78,13 @@ Fixes produced by that audit, each committed separately:
   repo's uniform ValueError validation contract. 76 unit tests pass (2 symlink-creation skips on this
   Windows host).
 
+Portable CI after the audit (run 47110982949, commit 8a5dc2f) passed all six jobs — ubuntu/windows/macos
+with Python 3.11 and 3.14: 76 unit tests with the symlink-exclusion test executing on all six runners,
+scan-report schema validation, Ruff lint and format, CLI smoke and wheel packaging. The first pushed run
+(47110251790) failed because the new symlink test pointed at a directory inside the scan root, so runners
+where symlink creation succeeds also inventoried its real file; the test now targets a directory outside
+the target, which additionally verifies that nothing outside the root leaks into the inventory.
+
 ## Out of scope for v1
 
 - Semantic review of any kind; the scanner inventories and compares paths only.
@@ -87,4 +94,6 @@ Fixes produced by that audit, each committed separately:
 - Language packs beyond extension classification, and non-C++ build databases.
 - In-source build handling: a build marker at the scan root itself (in-source CMake build) does not exclude
   the root — excluding it would exclude the sources too; such artifacts are inventoried transparently instead.
-- POSIX execution against the real target: portability is unit-tested on Windows Python in this session; no Linux/macOS run of the scan command was executed here.
+- A scan of the real target on POSIX: the full unit suite including the scanner tests and scan-report schema
+  validation passed on Linux and macOS CI (run 47110982949), but the real-target checkout exists on the
+  Windows host only, so its scan was executed there and reproduced in the re-verification above.

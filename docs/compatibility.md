@@ -32,5 +32,7 @@ integrated adapter claim. Installed executable detection must not be interpreted
 Scanner v1: executed against a real large C++ checkout of github.com/esa/stng on Windows Python 3.14:
 3,641 inventoried files, two merged compile databases (677 entries), Windows 8.3 short-path
 canonicalization exercised against long-path scans, coverage rating 99, warm scans 1.65-1.68 s
-(cold-cache runs up to 72.9 s on this host). POSIX execution against the target was not performed;
-portability is unit-tested only on Windows here. Details and acceptance: docs/scanner-v1.md.
+(cold-cache runs up to 72.9 s on this host). The full unit suite including the scanner tests and
+scan-report schema validation passed on Linux, Windows and macOS CI (Python 3.11 and 3.14); a scan
+of the real target itself was still executed on Windows only, since that checkout exists there.
+Details and acceptance: docs/scanner-v1.md.

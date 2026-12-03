@@ -1,6 +1,6 @@
 {
-  "code_revision": "c1e1207411b798bc0432453b9425e6e587892579",
-  "run": "https://github.com/bymedeu/sourcewitness/actions/runs/46958856081",
+  "code_revision": "8a5dc2f60af6edaf33c501c1f670c806da8079d6",
+  "run": "https://github.com/bymedeu/sourcewitness/actions/runs/47110982949",
   "conclusion": "success",
   "environments": [
     {
@@ -35,9 +35,9 @@
     }
   ],
   "checks": [
-    "25 unit tests",
+    "76 unit tests including the scanner suite",
     "skill metadata and references",
-    "configuration/finding schemas",
+    "configuration/finding/scan schemas",
     "Ruff lint and format",
     "CLI version and skill list",
     "wheel packaging"
