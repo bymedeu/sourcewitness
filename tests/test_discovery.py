@@ -176,6 +176,26 @@ class DiscoveryTests(unittest.TestCase):
                 expected.update(rel.encode() + b"\0" + hashlib.sha256(content).digest())
             self.assertEqual(discover(root)["snapshot"], expected.hexdigest())
 
+    def test_symlinked_directory_exclusion_reported(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            real = root / "real"
+            real.mkdir()
+            (real / "linked.cc").write_text("int linked() { return 0; }\\n")
+            (root / "main.cpp").write_text("int main() { return 0; }\\n")
+            try:
+                (root / "alias").symlink_to(real)
+            except OSError as exc:
+                # Some hosts (notably Windows without Developer Mode) refuse
+                # symlink creation; record the untested path instead of failing.
+                self.skipTest(f"symlink creation unavailable: {exc}")
+            result = discover(root)
+            self.assertEqual(
+                result["excluded_directories"],
+                [{"path": "alias", "reason": "symlink", "marker": None}],
+            )
+            self.assertEqual([f["path"] for f in result["files"]], ["main.cpp"])
+
     def test_limit_truncates(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

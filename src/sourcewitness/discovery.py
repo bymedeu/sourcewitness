@@ -58,6 +58,13 @@ def discover(root: Path, limit: int = 10000) -> dict:
                 )
                 continue
             if path.is_symlink():
+                excluded.append(
+                    {
+                        "path": path.relative_to(root).as_posix(),
+                        "reason": "symlink",
+                        "marker": None,
+                    }
+                )
                 continue
             marker = build_tree_marker(path)
             if marker is None:

@@ -32,7 +32,11 @@ def create(root: Path, databases=None, limit: int = 10000) -> dict:
     inventory = discover(root, limit=limit)
     limitations = [
         "Deterministic inventory does not perform semantic source review.",
-        "Build trees are excluded by markers; excluded files are not inventoried.",
+        (
+            "Build trees are excluded by markers and symlinked directories are"
+            " not traversed; every exclusion is reported and excluded files are"
+            " not inventoried."
+        ),
         "Files larger than 2 MiB are skipped, not hashed.",
         "No target code executed.",
     ]

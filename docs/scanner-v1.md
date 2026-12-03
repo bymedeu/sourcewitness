@@ -50,6 +50,34 @@ Timing spread recorded honestly: 1.66, 1.68, 1.65 (warm repeats), 33.3, 72.9 (co
 identical command and unchanged tree. The scan pipeline itself (inventory+load+merge+rate+save+markdown)
 measured 1.54 s when file reads are warm.
 
+## Independent re-verification
+
+A second audit session re-ran the scanner on the same checkout (Windows Python 3.12.10, module CLI,
+post-audit code) before merge:
+
+- Every recorded fact reproduced exactly: revision `0caf956b...`, snapshot `12eb7307...`, 3,641 files,
+  455 translation units, 271 headers, 39 skipped, the same four build-tree and four name exclusions,
+  both databases detected and rated, 677 entries / 449 unique / 2 duplicates / 228 alias spellings,
+  rating 99 with the same three Qt-generated `qrc_*.cpp` files missing, 0 external entries, 9 uncompiled
+  translation units, exit 0 status complete.
+- Timing: cold run 111.9 s (first-read I/O, consistent with the recorded cold spread); warm repeats
+  2.47 s and 2.58 s, the same magnitude as the recorded 1.65-1.68 s.
+- Adversarial probes confirmed fail-closed behavior: `--limit 0`/negative limits produce exit 3 partial
+  scans, a nonexistent or directory `--compile-db` and an output path occupied by a file produce exit 2,
+  reruns overwrite output cleanly, unicode filenames inventory correctly, and a self-scan of the tool
+  repository reports the exact git HEAD revision.
+
+Fixes produced by that audit, each committed separately:
+
+- `toolkit_version` records the package `__version__` instead of a hardcoded string.
+- Symlinked directories are no longer dropped silently; they are reported in `excluded_directories`
+  with reason `symlink`. The added test skips where the host refuses symlink creation and executes on
+  POSIX CI. The real target contains no symlinked directories, so its recorded facts are unchanged.
+- The branch passes the CI-pinned `ruff==0.16.10 check` and `format --check`: 21 lint findings and
+  5 unformatted files were fixed, and TRY004 is ignored explicitly in pyproject.toml to preserve the
+  repo's uniform ValueError validation contract. 76 unit tests pass (2 symlink-creation skips on this
+  Windows host).
+
 ## Out of scope for v1
 
 - Semantic review of any kind; the scanner inventories and compares paths only.
