@@ -31,6 +31,7 @@ traversed, and every exclusion is reported.
 Explicit `--compile-db` overrides detection; a scan without any database completes unrated. Recorded paths are
 canonicalized through symlinks, case and Windows 8.3 short names. Exit 0 is a complete scan, 3 a limit-truncated
 partial scan, 2 invalid input. Scan outputs must be outside the target, and the rating never claims semantic review.
+`scan.json` conforms to `schemas/scan-v1.schema.json`.
 
 `evaluate experiment.json` scores explicit known/predicted IDs and manually adjudicated matches.
 No GitHub writes, model requests, native subagents, automated fixes, audit-state comparison CLI or resume commands ship yet.
