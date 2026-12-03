@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import sourcewitness
 from sourcewitness.cli import main
 from sourcewitness.reporting import scan_markdown
 from sourcewitness.scan import create
@@ -140,6 +141,10 @@ class ScanTests(unittest.TestCase):
         text = scan_markdown(first)
         self.assertIn(snapshot, text)
         self.assertIn("Limitations", text)
+
+    def test_toolkit_version_tracks_package_version(self):
+        write_database(self.root, ["a.cc"])
+        self.assertEqual(create(self.root)["toolkit_version"], sourcewitness.__version__)
 
 
 if __name__ == "__main__":

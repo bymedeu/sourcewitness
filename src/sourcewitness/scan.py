@@ -4,6 +4,7 @@ import json
 import time
 from pathlib import Path
 
+from . import __version__
 from .compdb import load, merge
 from .discovery import discover
 from .rating import rate
@@ -49,7 +50,7 @@ def create(root: Path, databases=None, limit: int = 10000) -> dict:
         limitations.append("Inventory limit reached; the scan is partial.")
     return {
         "schema_version": "1.0",
-        "toolkit_version": "0.1.0.dev0",
+        "toolkit_version": __version__,
         "status": "partial" if inventory["truncated"] else "complete",
         "target": {
             "revision": inventory["revision"],
