@@ -85,6 +85,33 @@ scan-report schema validation, Ruff lint and format, CLI smoke and wheel packagi
 where symlink creation succeeds also inventoried its real file; the test now targets a directory outside
 the target, which additionally verifies that nothing outside the root leaks into the inventory.
 
+## v1.1 refinements
+
+Post-v1 hardening changed the rating contract and added three capabilities. All numbers below are from a
+re-executed scan of the same esa/stng checkout (revision and snapshot unchanged, Windows Python 3.12.10,
+exit 0 status complete, wall 98.6 s cold on this host):
+
+- Rating semantics: database files under excluded directories are reported in `missing_in_excluded_trees`
+  and no longer lower the rating. The real target now rates 100/100 (446 of 446): the three Qt-generated
+  `qrc_*.cpp` files inside the excluded `build-windows/build/Release` tree are reported separately, and
+  `missing_from_scan` is empty.
+- Uncompiled translation units are grouped by top-level directory next to the top-level directories the
+  database covers (`benchmarks`, `build-windows`, `src`, `tests`): the nine uncompiled units group as
+  `benchmarks 8, tests 1`, which matches the unconfigured benchmark and GUI-test targets.
+- Header reachability approximation (`rating.header_coverage`, explicitly labeled an approximation):
+  268 of 271 headers reachable (98.9%) via 78 under-root and 22 external include directories; the three
+  unreachable headers are the `benchmarks/support/*.hh` headers of the same unconfigured benchmark
+  targets. Relative include paths resolve against the recorded entry directory.
+- `scan-diff` compares two persisted scan reports (files added/removed, rating and status transitions,
+  newly missing/uncompiled units); exit 0 no differences, 3 differences, 2 invalid input.
+- Report writes are UTF-8 on every platform: previously a cp1252 Windows host crashed with exit 2 when a
+  rendered path contained characters outside that code page. Non-positive `--limit` is rejected with exit 2.
+- Portable CI grew a scan job that configures `examples/compile-db-sample` with a real CMake on Linux and
+  macOS (Python 3.11 and 3.14), exports a genuine compile database and asserts the produced report
+  (rating 100, both translation units matched, header reachability complete). The esa/stng checkout itself
+  remains unscanned on POSIX because it exists only on the Windows host; the fixture job closes the
+  scanner-against-real-CMake gap instead.
+
 ## Out of scope for v1
 
 - Semantic review of any kind; the scanner inventories and compares paths only.

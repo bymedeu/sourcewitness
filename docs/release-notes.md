@@ -8,9 +8,13 @@ Markdown/JSON/SARIF, explicit adjudication scoring, simulated dependency schedul
 
 Scanner v1 (development preview): `sourcewitness scan` inventories a source tree read-only, excludes build trees
 by generic markers with transparent reporting, classifies files by language and C/C++ role, auto-detects and merges
-compile databases, and emits a coverage rating that canonicalizes Windows 8.3 short paths and case. Executed against
-a real large C++ checkout (github.com/esa/stng): 3,641 files, two merged databases, rating 99, warm scans 1.65-1.68 s.
-Acceptance record: docs/scanner-v1.md.
+compile databases, and emits a coverage rating that canonicalizes Windows 8.3 short paths and case. v1.1 reports
+database files under excluded trees separately from the rating, groups uncompiled translation units by directory,
+approximates header reachability from recorded include paths, adds `scan-diff`, writes reports as UTF-8 on every
+platform, and scans a real CMake-generated compile database in portable CI on Linux and macOS. Executed against
+a real large C++ checkout (github.com/esa/stng): 3,641 files, two merged databases, rating 100/100 under v1.1
+semantics (three Qt-generated files in an excluded tree reported separately), header reachability 268/271, warm
+scans 1.65-1.68 s. Acceptance record: docs/scanner-v1.md.
 
 Executed: 25 unit tests; skill metadata/reference and YAML checks; config/finding schema validation;
 fresh-wheel installation; real Clang analyzer/ASan/libFuzzer reproduction; CMake/CTest sample;

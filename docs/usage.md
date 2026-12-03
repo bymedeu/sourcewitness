@@ -27,11 +27,20 @@ Clang-style diagnostics as unverified candidates. `run-trusted` requires an exis
 read-only, auto-detects `compile_commands.json` files outside excluded build trees, merges them and writes
 `scan.json` plus `scan.md` with an inventory coverage rating (0-100). Build trees are excluded by marker files
 (`CMakeCache.txt`, `build.ninja`, `.ninja_deps`, `.ninja_log`, `meson-private/`), symlinked directories are not
-traversed, and every exclusion is reported.
+traversed, and every exclusion is reported. Database files under excluded directories are reported in
+`missing_in_excluded_trees` and do not lower the rating; genuinely absent files stay in `missing_from_scan`
+and do. Uncompiled translation units are grouped by top-level directory next to the top-level directories the
+database covers, and header reachability is approximated from the include paths recorded in the commands.
 Explicit `--compile-db` overrides detection; a scan without any database completes unrated. Recorded paths are
-canonicalized through symlinks, case and Windows 8.3 short names. Exit 0 is a complete scan, 3 a limit-truncated
-partial scan, 2 invalid input. Scan outputs must be outside the target, and the rating never claims semantic review.
-`scan.json` conforms to `schemas/scan-v1.schema.json`.
+canonicalized through symlinks, case and Windows 8.3 short names. `--limit` must be positive; exit 0 is a
+complete scan, 3 a limit-truncated partial scan, 2 invalid input (including non-positive limits). Scan outputs
+must be outside the target, and the rating never claims semantic review. `scan.json` conforms to
+`schemas/scan-v1.schema.json`.
+
+`sourcewitness scan-diff BEFORE AFTER` compares two persisted scan reports: files added and removed, target
+revision and snapshot changes, status and rating transitions, and newly missing or newly resolved uncompiled
+translation units. Exit 0 means no differences, 3 differences, 2 invalid input. The diff is pure data over
+the two reports; targets are never rescanned.
 
 `evaluate experiment.json` scores explicit known/predicted IDs and manually adjudicated matches.
 No GitHub writes, model requests, native subagents, automated fixes, audit-state comparison CLI or resume commands ship yet.
