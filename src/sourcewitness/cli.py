@@ -131,9 +131,9 @@ def main(argv=None):
                     "Tool-assisted execution requested but no tools selected; no tools executed."
                 )
             save(result, args.output)
-            (args.output / "audit.md").write_text(markdown(result))
+            (args.output / "audit.md").write_text(markdown(result), encoding="utf-8")
             (args.output / "audit.sarif").write_text(
-                json.dumps(sarif(result), indent=2) + "\n"
+                json.dumps(sarif(result), indent=2) + "\n", encoding="utf-8"
             )
             print(
                 json.dumps(
@@ -147,7 +147,9 @@ def main(argv=None):
                 raise ValueError("scan output must be outside the target repository")
             result = create_scan(target, args.compile_db, args.limit)
             save_scan(result, args.output)
-            (args.output / "scan.md").write_text(scan_markdown(result))
+            (args.output / "scan.md").write_text(
+                scan_markdown(result), encoding="utf-8"
+            )
             print(
                 json.dumps(
                     {"status": result["status"], "scan": str(args.output / "scan.json")}
@@ -156,32 +158,36 @@ def main(argv=None):
             return 0 if result["status"] == "complete" else 3
         elif action == "scan-diff":
             result = scan_diff(
-                json.loads(args.before.read_text()),
-                json.loads(args.after.read_text()),
+                json.loads(args.before.read_text(encoding="utf-8")),
+                json.loads(args.after.read_text(encoding="utf-8")),
             )
             print(json.dumps(result, indent=2))
             return 0 if not result["changed"] else 3
         elif action == "report":
-            report = json.loads(args.state.read_text())
+            report = json.loads(args.state.read_text(encoding="utf-8"))
             if args.format == "markdown":
                 print(markdown(report))
                 return 0
             result = report if args.format == "json" else sarif(report)
         elif action == "ingest":
             report = ingest(
-                json.loads(args.state.read_text()),
-                json.loads(args.candidates.read_text()),
+                json.loads(args.state.read_text(encoding="utf-8")),
+                json.loads(args.candidates.read_text(encoding="utf-8")),
             )
             save(report, args.state.parent)
             result = {"findings": len(report["findings"])}
         elif action == "parse-diagnostics":
-            result = parse_diagnostics(args.log.read_text(), args.target)
+            result = parse_diagnostics(
+                args.log.read_text(encoding="utf-8"), args.target
+            )
         elif action == "tool-command":
             result = command(args.tool, args.source)
         elif action == "issue-preview":
-            result = issue_preview(json.loads(args.state.read_text()), args.repository)
+            result = issue_preview(
+                json.loads(args.state.read_text(encoding="utf-8")), args.repository
+            )
         elif action == "evaluate":
-            result = score(**json.loads(args.experiment.read_text()))
+            result = score(**json.loads(args.experiment.read_text(encoding="utf-8")))
         elif action == "run-trusted":
             command_args = (
                 args.command[1:] if args.command[:1] == ["--"] else args.command

@@ -177,6 +177,14 @@ class ScanTests(unittest.TestCase):
             create(self.root)["toolkit_version"], sourcewitness.__version__
         )
 
+    def test_non_cp1252_paths_render_in_markdown(self):
+        (self.root / "组件.cpp").write_text("int w() { return 0; }\n")
+        write_database(self.root, ["a.cc"])
+        code, _ = self.scan()
+        self.assertEqual(code, 0)
+        text = (self.output / "scan.md").read_text(encoding="utf-8")
+        self.assertIn("组件.cpp", text)
+
 
 if __name__ == "__main__":
     unittest.main()

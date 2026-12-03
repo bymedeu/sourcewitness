@@ -77,5 +77,5 @@ def save(report: dict, directory: Path):
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / "scan.json"
     temporary = directory / ".scan.tmp"
-    temporary.write_text(json.dumps(report, indent=2) + "\n")
+    temporary.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     temporary.replace(path)
