@@ -108,9 +108,10 @@ exit 0 status complete, wall 98.6 s cold on this host):
   rendered path contained characters outside that code page. Non-positive `--limit` is rejected with exit 2.
 - Portable CI grew a scan job that configures `examples/compile-db-sample` with a real CMake on Linux and
   macOS (Python 3.11 and 3.14), exports a genuine compile database and asserts the produced report
-  (rating 100, both translation units matched, header reachability complete). The esa/stng checkout itself
-  remains unscanned on POSIX because it exists only on the Windows host; the fixture job closes the
-  scanner-against-real-CMake gap instead.
+  (rating 100, both translation units matched, header reachability complete). Verified in run 47123021725
+  (commit 0345ef2): all ten jobs green, "compile-db-sample scan fixture verified" on all four POSIX scan
+  jobs. The esa/stng checkout itself remains unscanned on POSIX because it exists only on the Windows
+  host; the fixture job closes the scanner-against-real-CMake gap instead.
 
 ## Out of scope for v1
 
