@@ -11,8 +11,9 @@ from .audit import create, ingest, investigate_tools, save
 from .config import load
 from .evaluation import score
 from .execution import Boundary, EnforcementUnavailable, run_trusted
-from .reporting import issue_preview, markdown, sarif
+from .reporting import issue_preview, markdown, sarif, scan_markdown
 from .resources import capacity
+from .scan import create as create_scan, save as save_scan
 
 DATA = Path(__file__).parent / "data"
 
@@ -45,6 +46,11 @@ def main(argv=None):
         )
         p.add_argument("--cgroup-parent", type=Path)
         p.add_argument("--trust-target", action="store_true")
+    p = sub.add_parser("scan")
+    p.add_argument("target", type=Path)
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--compile-db", type=Path, action="append", default=[])
+    p.add_argument("--limit", type=int, default=10000)
     p = sub.add_parser("report")
     p.add_argument("state", type=Path)
     p.add_argument(
@@ -130,6 +136,19 @@ def main(argv=None):
                 )
             )
             return 3
+        elif action == "scan":
+            target = args.target.resolve(strict=True)
+            if args.output.resolve().is_relative_to(target):
+                raise ValueError("scan output must be outside the target repository")
+            result = create_scan(target, args.compile_db, args.limit)
+            save_scan(result, args.output)
+            (args.output / "scan.md").write_text(scan_markdown(result))
+            print(
+                json.dumps(
+                    {"status": result["status"], "scan": str(args.output / "scan.json")}
+                )
+            )
+            return 0 if result["status"] == "complete" else 3
         elif action == "report":
             report = json.loads(args.state.read_text())
             if args.format == "markdown":

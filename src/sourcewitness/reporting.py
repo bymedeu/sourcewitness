@@ -88,6 +88,82 @@ def sarif(report: dict) -> dict:
     }
 
 
+def scan_markdown(report: dict) -> str:
+    repository = report["repository"]
+    lines = [
+        "# SourceWitness scan",
+        "",
+        f"Status: **{report['status']}**",
+        f"Revision: `{report['target'].get('revision') or 'unresolved'}`",
+        f"Snapshot: `{report['target']['snapshot']}`",
+        "",
+        "## Inventory",
+        "",
+        f"- Files: {len(repository['files'])} (skipped: {len(repository['skipped'])})",
+        f"- C++ translation units: {repository['translation_units']}"
+        f" (headers: {repository['headers']})",
+        "- Languages: "
+        + ", ".join(
+            f"{name} {count}" for name, count in list(repository["languages"].items())[:8]
+        ),
+        "",
+        "## Excluded directories",
+        "",
+    ]
+    if repository["excluded_directories"]:
+        lines += [
+            f"- {entry['path']} ({entry['reason']}"
+            + (f": {entry['marker']}" if entry["marker"] else "")
+            + ")"
+            for entry in repository["excluded_directories"]
+        ]
+    else:
+        lines += ["None."]
+    databases = report["compile_databases"]
+    lines += [
+        "",
+        "## Compile databases",
+        "",
+        f"- Detected: {', '.join(databases['detected']) or 'none'}",
+        f"- Rated: {', '.join(databases['rated']) or 'none'}",
+        "",
+        "## Coverage rating",
+        "",
+    ]
+    rating = report["rating"]
+    if rating is None:
+        lines += ["Unrated: no compile database available."]
+    else:
+        coverage = rating["coverage"]
+        units = rating["inventory_translation_units"]
+        lines += [
+            f"- Rating: {rating['rating']}/100"
+            f" ({coverage['compiled_files_found']} of"
+            f" {coverage['compile_database_files']} compile-database files"
+            " inventoried)",
+            f"- Inventory translation units with commands: {units['with_compile_command']}"
+            f" of {units['total']}",
+            f"- Missing from scan: {len(rating['missing_from_scan'])}",
+            f"- External entries: {len(rating['external_files'])}",
+            f"- Uncompiled translation units: {len(rating['uncompiled_translation_units'])}",
+        ]
+        for path in rating["uncompiled_translation_units"][:20]:
+            lines.append(f"  - {path}")
+        hidden = len(rating["uncompiled_translation_units"]) - 20
+        if hidden > 0:
+            lines.append(f"  - ... and {hidden} more (see scan.json)")
+        lines += ["", "### Rating limitations", ""]
+        lines += [f"- {item}" for item in rating["limitations"]]
+    lines += [
+        "",
+        "## Limitations",
+        "",
+        *[f"- {item}" for item in report["limitations"]],
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def issue_preview(report: dict, repository: str) -> list[dict]:
     import re
 
