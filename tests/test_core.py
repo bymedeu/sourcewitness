@@ -57,7 +57,12 @@ class CoreTests(unittest.TestCase):
             root = Path(temp)
             (root / "CMakeLists.txt").write_text("project(example)")
             (root / "a.cpp").write_text("int main() {}")
-            (root / "secret").symlink_to("/etc/passwd")
+            try:
+                (root / "secret").symlink_to("/etc/passwd")
+            except OSError as exc:
+                # Some hosts (notably Windows without Developer Mode) refuse
+                # symlink creation; record the untested path instead of failing.
+                self.skipTest(f"symlink creation unavailable: {exc}")
             result = discover(root)
             self.assertEqual(result["cpp_files"], 1)
             self.assertEqual(result["build_systems"], ["cmake"])

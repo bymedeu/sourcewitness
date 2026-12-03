@@ -1,0 +1,276 @@
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+from sourcewitness.compdb import _compile_parts, command_for, load, tool_argv
+
+
+def write(root, entries):
+    path = root / "compile_commands.json"
+    path.write_text(json.dumps(entries), encoding="utf-8")
+    return load(path)
+
+
+class CompDbTests(unittest.TestCase):
+    def test_arguments_form(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            source = root / "a.cpp"
+            source.write_text("int main() {}")
+            database = write(
+                root,
+                [
+                    {
+                        "directory": str(root),
+                        "file": str(source),
+                        "arguments": ["clang++", "-c", str(source)],
+                    }
+                ],
+            )
+            (key, entry), = database["entries"].items()
+            self.assertEqual(key, str(source).replace(os.sep, "/"))
+            self.assertEqual(entry["file"], str(source))
+            self.assertEqual(entry["arguments"], ["clang++", "-c", str(source)])
+            self.assertEqual(
+                command_for(database, source), ["clang++", "-c", str(source)]
+            )
+            self.assertEqual(database["duplicates"], [])
+
+    def test_command_string_form(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            source = root / "a.cpp"
+            source.write_text("int main() {}")
+            database = write(
+                root,
+                [
+                    {
+                        "directory": str(root),
+                        "file": "a.cpp",
+                        "command": 'clang++ -DNAME="a b" -I"include dir" -c a.cpp -o a.o',
+                    }
+                ],
+            )
+            self.assertEqual(
+                command_for(database, source),
+                ["clang++", "-DNAME=a b", "-Iinclude dir", "-c", "a.cpp", "-o", "a.o"],
+            )
+            self.assertEqual(
+                tool_argv(database, "warnings", source),
+                [
+                    "clang++",
+                    "-fsyntax-only",
+                    "-DNAME=a b",
+                    "-Iinclude dir",
+                    str(source),
+                ],
+            )
+
+    def test_relative_file_resolved_against_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            (root / "src").mkdir()
+            source = root / "src" / "a.cpp"
+            source.write_text("int main() {}")
+            database = write(
+                root,
+                [
+                    {
+                        "directory": str(root),
+                        "file": "src/a.cpp",
+                        "command": "clang++ -c src/a.cpp",
+                    }
+                ],
+            )
+            (key, entry), = database["entries"].items()
+            self.assertTrue(key.endswith("src/a.cpp"))
+            self.assertEqual(entry["file"], "src/a.cpp")
+            self.assertEqual(
+                command_for(database, source), ["clang++", "-c", "src/a.cpp"]
+            )
+            database = write(
+                root,
+                [
+                    {
+                        "directory": str(root / "build"),
+                        "file": "../src/a.cpp",
+                        "command": "clang++ -c ../src/a.cpp",
+                    }
+                ],
+            )
+            self.assertEqual(
+                command_for(database, source), ["clang++", "-c", "../src/a.cpp"]
+            )
+
+    def test_duplicate_entries_recorded(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            source = root / "a.cpp"
+            source.write_text("int main() {}")
+            database = write(
+                root,
+                [
+                    {
+                        "directory": str(root),
+                        "file": "a.cpp",
+                        "command": "clang++ -c a.cpp",
+                    },
+                    {
+                        "directory": str(root),
+                        "file": "a.cpp",
+                        "command": "g++ -c a.cpp",
+                    },
+                ],
+            )
+            (key, entry), = database["entries"].items()
+            self.assertEqual(entry["arguments"], ["clang++", "-c", "a.cpp"])
+            self.assertEqual(database["duplicates"], [key])
+            self.assertEqual(command_for(database, source), ["clang++", "-c", "a.cpp"])
+
+    def test_malformed_databases(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            good = {"directory": ".", "file": "a.cpp", "command": "clang++ -c a.cpp"}
+            for entries in [
+                ["not-an-object"],
+                [{"directory": ".", "file": "a.cpp"}],
+                [dict(good, arguments=["clang++"], command="clang++ -c a.cpp")],
+                [{"file": "a.cpp", "command": "clang++ -c a.cpp"}],
+                [{"directory": ".", "command": "clang++ -c a.cpp"}],
+                [{"directory": 1, "file": "a.cpp", "command": "clang++ -c a.cpp"}],
+                [{"directory": ".", "file": 1, "command": "clang++ -c a.cpp"}],
+                [{"directory": ".", "file": "a.cpp", "arguments": "clang++ -c a.cpp"}],
+                [{"directory": ".", "file": "a.cpp", "arguments": ["clang++", 1]}],
+                [{"directory": ".", "file": "a.cpp", "arguments": []}],
+                [{"directory": ".", "file": "a.cpp", "command": "clang++ 'unclosed"}],
+            ]:
+                with self.subTest(entries=entries), self.assertRaises(ValueError):
+                    write(root, entries)
+            path = root / "compile_commands.json"
+            for text in ["{}", '"nope"', "{not json"]:
+                path.write_text(text)
+                with self.subTest(text=text), self.assertRaises(ValueError):
+                    load(path)
+
+    def test_command_for_lookup_hit_and_miss(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            source = root / "a.cpp"
+            source.write_text("int main() {}")
+            (root / "b.cpp").write_text("int main() {}")
+            database = write(
+                root,
+                [
+                    {
+                        "directory": str(root),
+                        "file": "a.cpp",
+                        "command": "clang++ -c a.cpp",
+                    }
+                ],
+            )
+            self.assertEqual(command_for(database, source), ["clang++", "-c", "a.cpp"])
+            with self.assertRaisesRegex(ValueError, "no compile command recorded"):
+                command_for(database, root / "b.cpp")
+            with self.assertRaises(FileNotFoundError):
+                command_for(database, root / "absent.cpp")
+            with self.assertRaises(ValueError):
+                command_for({"entries": None}, source)
+
+    def test_tool_argv_reuses_recorded_flags(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            source = root / "a.cpp"
+            source.write_text("int main() {}")
+            database = write(
+                root,
+                [
+                    {
+                        "directory": str(root),
+                        "file": "a.cpp",
+                        "arguments": [
+                            "clang++",
+                            "-I",
+                            "include",
+                            "-DNDEBUG",
+                            "-std=c++17",
+                            "-c",
+                            "-o",
+                            "build/a.o",
+                            "a.cpp",
+                        ],
+                    }
+                ],
+            )
+            resolved = str(source)
+            self.assertEqual(
+                tool_argv(database, "clang-tidy", source),
+                ["clang-tidy", resolved, "--", "-I", "include", "-DNDEBUG", "-std=c++17"],
+            )
+            self.assertEqual(
+                tool_argv(database, "clang-analyzer", source),
+                [
+                    "clang++",
+                    "--analyze",
+                    "-Xanalyzer",
+                    "-analyzer-output=text",
+                    "-o",
+                    os.devnull,
+                    "-I",
+                    "include",
+                    "-DNDEBUG",
+                    "-std=c++17",
+                    resolved,
+                ],
+            )
+            self.assertEqual(
+                tool_argv(database, "warnings", source),
+                [
+                    "clang++",
+                    "-fsyntax-only",
+                    "-I",
+                    "include",
+                    "-DNDEBUG",
+                    "-std=c++17",
+                    resolved,
+                ],
+            )
+            with self.assertRaises(ValueError):
+                tool_argv(database, "cppcheck", source)
+
+    def test_compile_parts_helper(self):
+        self.assertEqual(
+            _compile_parts(
+                [
+                    "clang++",
+                    "-I",
+                    "inc",
+                    "-DNDEBUG",
+                    "-std=c++17",
+                    "-o",
+                    "a.o",
+                    "-c",
+                    "src/a.cpp",
+                ]
+            ),
+            (["-I", "inc", "-DNDEBUG", "-std=c++17"], "src/a.cpp"),
+        )
+        self.assertEqual(_compile_parts(["gcc", "-c", "x.c"]), ([], "x.c"))
+        self.assertEqual(
+            _compile_parts(["clang++", "-c", "-o", "x.o", "-o", "y.o", "-c", "a.cpp"]),
+            ([], "a.cpp"),
+        )
+        for argv in [
+            [],
+            ["clang++"],
+            ["clang++", 3],
+            ["clang++", "-o"],
+            ["clang++", "-Wall"],
+        ]:
+            with self.subTest(argv=argv), self.assertRaises(ValueError):
+                _compile_parts(argv)
+
+
+if __name__ == "__main__":
+    unittest.main()
