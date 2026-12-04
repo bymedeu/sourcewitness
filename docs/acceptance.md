@@ -1,6 +1,7 @@
 # Acceptance ledger
 
 Development preview, not full v0.1.0 acceptance. Pass applies only to the stated evidence.
+Scanner v1 acceptance criteria and executed evidence are recorded in scanner-v1.md.
 
 | # | Requirement | Outcome | Evidence / limitation |
 |---|---|---|---|

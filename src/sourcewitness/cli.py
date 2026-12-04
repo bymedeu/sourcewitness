@@ -8,11 +8,14 @@ from pathlib import Path
 from . import __version__
 from .adapters import capabilities, command, parse_diagnostics
 from .audit import create, ingest, investigate_tools, save
+from .compare import scan_diff
 from .config import load
 from .evaluation import score
 from .execution import Boundary, EnforcementUnavailable, run_trusted
-from .reporting import issue_preview, markdown, sarif
+from .reporting import issue_preview, markdown, sarif, scan_markdown
 from .resources import capacity
+from .scan import create as create_scan
+from .scan import save as save_scan
 
 DATA = Path(__file__).parent / "data"
 
@@ -45,6 +48,14 @@ def main(argv=None):
         )
         p.add_argument("--cgroup-parent", type=Path)
         p.add_argument("--trust-target", action="store_true")
+    p = sub.add_parser("scan")
+    p.add_argument("target", type=Path)
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--compile-db", type=Path, action="append", default=[])
+    p.add_argument("--limit", type=int, default=10000)
+    p = sub.add_parser("scan-diff")
+    p.add_argument("before", type=Path)
+    p.add_argument("after", type=Path)
     p = sub.add_parser("report")
     p.add_argument("state", type=Path)
     p.add_argument(
@@ -120,9 +131,9 @@ def main(argv=None):
                     "Tool-assisted execution requested but no tools selected; no tools executed."
                 )
             save(result, args.output)
-            (args.output / "audit.md").write_text(markdown(result))
+            (args.output / "audit.md").write_text(markdown(result), encoding="utf-8")
             (args.output / "audit.sarif").write_text(
-                json.dumps(sarif(result), indent=2) + "\n"
+                json.dumps(sarif(result), indent=2) + "\n", encoding="utf-8"
             )
             print(
                 json.dumps(
@@ -130,27 +141,53 @@ def main(argv=None):
                 )
             )
             return 3
+        elif action == "scan":
+            target = args.target.resolve(strict=True)
+            if args.output.resolve().is_relative_to(target):
+                raise ValueError("scan output must be outside the target repository")
+            result = create_scan(target, args.compile_db, args.limit)
+            save_scan(result, args.output)
+            (args.output / "scan.md").write_text(
+                scan_markdown(result), encoding="utf-8"
+            )
+            print(
+                json.dumps(
+                    {"status": result["status"], "scan": str(args.output / "scan.json")}
+                )
+            )
+            return 0 if result["status"] == "complete" else 3
+        elif action == "scan-diff":
+            result = scan_diff(
+                json.loads(args.before.read_text(encoding="utf-8")),
+                json.loads(args.after.read_text(encoding="utf-8")),
+            )
+            print(json.dumps(result, indent=2))
+            return 0 if not result["changed"] else 3
         elif action == "report":
-            report = json.loads(args.state.read_text())
+            report = json.loads(args.state.read_text(encoding="utf-8"))
             if args.format == "markdown":
                 print(markdown(report))
                 return 0
             result = report if args.format == "json" else sarif(report)
         elif action == "ingest":
             report = ingest(
-                json.loads(args.state.read_text()),
-                json.loads(args.candidates.read_text()),
+                json.loads(args.state.read_text(encoding="utf-8")),
+                json.loads(args.candidates.read_text(encoding="utf-8")),
             )
             save(report, args.state.parent)
             result = {"findings": len(report["findings"])}
         elif action == "parse-diagnostics":
-            result = parse_diagnostics(args.log.read_text(), args.target)
+            result = parse_diagnostics(
+                args.log.read_text(encoding="utf-8"), args.target
+            )
         elif action == "tool-command":
             result = command(args.tool, args.source)
         elif action == "issue-preview":
-            result = issue_preview(json.loads(args.state.read_text()), args.repository)
+            result = issue_preview(
+                json.loads(args.state.read_text(encoding="utf-8")), args.repository
+            )
         elif action == "evaluate":
-            result = score(**json.loads(args.experiment.read_text()))
+            result = score(**json.loads(args.experiment.read_text(encoding="utf-8")))
         elif action == "run-trusted":
             command_args = (
                 args.command[1:] if args.command[:1] == ["--"] else args.command

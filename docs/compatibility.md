@@ -28,3 +28,8 @@ clang-tidy and Cppcheck: command builders and parser tests only; full integratio
 CMake/CTest: sample project supplied; build execution is recorded separately when performed.
 Mull, FuzzTest, Google Benchmark, coverage, CodeQL, Semgrep, Valgrind, perf, CBMC and KLEE: no working
 integrated adapter claim. Installed executable detection must not be interpreted as support.
+
+Source-only scanner: a historical ten-job CI run validated portable tests on Linux, Windows and macOS and
+configured the original compile-db-sample fixture on Linux/macOS. External large-project measurements were
+reported by earlier sessions and have not been independently rerun in the correction pass. Current native
+Windows parsing requires the corresponding Windows CI test. See docs/scanner-v1.md and docs/review-fixes.md.

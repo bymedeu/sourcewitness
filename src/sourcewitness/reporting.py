@@ -88,6 +88,138 @@ def sarif(report: dict) -> dict:
     }
 
 
+def scan_markdown(report: dict) -> str:
+    repository = report["repository"]
+    lines = [
+        "# SourceWitness scan",
+        "",
+        f"Status: **{report['status']}**",
+        f"Revision: `{report['target'].get('revision') or 'unresolved'}`",
+        f"Snapshot: `{report['target']['snapshot']}`",
+        "",
+        "## Inventory",
+        "",
+        f"- Files: {len(repository['files'])} (skipped: {len(repository['skipped'])})",
+        (
+            f"- C++ translation units: {repository['translation_units']}"
+            f" (headers: {repository['headers']})"
+        ),
+        "- Languages: "
+        + ", ".join(
+            f"{name} {count}"
+            for name, count in list(repository["languages"].items())[:8]
+        ),
+        "",
+        "## Excluded directories",
+        "",
+    ]
+    if repository["excluded_directories"]:
+        lines += [
+            f"- {entry['path']} ({entry['reason']}"
+            + (f": {entry['marker']}" if entry["marker"] else "")
+            + ")"
+            for entry in repository["excluded_directories"]
+        ]
+    else:
+        lines += ["None."]
+    databases = report["compile_databases"]
+    lines += [
+        "",
+        "## Compile databases",
+        "",
+        f"- Detected: {', '.join(databases['detected']) or 'none'}",
+        f"- Rated: {', '.join(databases['rated']) or 'none'}",
+        "",
+        "## Coverage rating",
+        "",
+    ]
+    rating = report["rating"]
+    if rating is None or rating["rating"] is None:
+        lines += ["Unrated: no compile-database files were rated (see limitations)."]
+    else:
+        coverage = rating["coverage"]
+        units = rating["inventory_translation_units"]
+        lines += [
+            (
+                f"- Rating: {rating['rating']}/100"
+                f" ({coverage['compiled_files_found']} of"
+                f" {coverage['compile_database_files']} compile-database files"
+                " inventoried)"
+            ),
+            (
+                f"- Inventory translation units with commands:"
+                f" {units['with_compile_command']} of {units['total']}"
+            ),
+            f"- Missing from scan: {len(rating['missing_from_scan'])}",
+            (
+                f"- Missing in excluded trees:"
+                f" {len(rating['missing_in_excluded_trees'])}"
+            ),
+            f"- External entries: {len(rating['external_files'])}",
+            f"- Uncompiled translation units: {len(rating['uncompiled_translation_units'])}",
+        ]
+        for path in rating["missing_in_excluded_trees"][:20]:
+            lines.append(f"  - {path}")
+        hidden = len(rating["missing_in_excluded_trees"]) - 20
+        if hidden > 0:
+            lines.append(f"  - ... and {hidden} more (see scan.json)")
+        for path in rating["uncompiled_translation_units"][:20]:
+            lines.append(f"  - {path}")
+        hidden = len(rating["uncompiled_translation_units"]) - 20
+        if hidden > 0:
+            lines.append(f"  - ... and {hidden} more (see scan.json)")
+        if rating["uncompiled_translation_units_by_directory"]:
+            groups = ", ".join(
+                f"{directory or '.'} {count}"
+                for directory, count in rating[
+                    "uncompiled_translation_units_by_directory"
+                ].items()
+            )
+            lines.append(f"- Uncompiled by top-level directory: {groups}")
+        if rating["database_top_level_directories"]:
+            lines.append(
+                "- Top-level directories with recorded commands: "
+                + ", ".join(
+                    directory or "."
+                    for directory in rating["database_top_level_directories"]
+                )
+            )
+        header = rating["header_coverage"]
+        fraction = header["fraction"]
+        percent = f"{round(100 * fraction)}%" if fraction is not None else "n/a"
+        lines += [
+            "",
+            "### Header reachability (approximate)",
+            "",
+            (
+                f"- Headers reachable: {header['headers_reachable']} of"
+                f" {header['headers_total']} ({percent})"
+            ),
+            (
+                f"- Include directories:"
+                f" {len(header['include_directories']['under_root'])} under the"
+                f" root, {len(header['include_directories']['external'])} external"
+            ),
+        ]
+        for path in header["headers_unreachable"][:20]:
+            lines.append(f"  - {path}")
+        hidden = len(header["headers_unreachable"]) - 20
+        if hidden > 0:
+            lines.append(f"  - ... and {hidden} more (see scan.json)")
+        lines += ["", "#### Header approximation limitations", ""]
+        lines += [f"- {item}" for item in header["limitations"]]
+        lines += ["", "### Rating limitations", ""]
+        lines += [f"- {item}" for item in rating["limitations"]]
+    lines += [
+        "",
+        "## Limitations",
+        "",
+        *[f"- {item}" for item in report["limitations"]],
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def issue_preview(report: dict, repository: str) -> list[dict]:
     import re
 

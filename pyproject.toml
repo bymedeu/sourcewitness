@@ -19,3 +19,10 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 sourcewitness = ["data/**/*"]
+
+# Strict input validation raises ValueError uniformly for type and shape
+# violations, and the CLI maps ValueError to exit code 2. TRY004 would split
+# that single contract into ValueError plus TypeError without changing any
+# observable behavior, so it is ignored deliberately.
+[tool.ruff.lint]
+ignore = ["TRY004"]

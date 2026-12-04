@@ -121,7 +121,7 @@ def save(report: dict, directory: Path):
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / "audit.json"
     temporary = directory / ".audit.tmp"
-    temporary.write_text(json.dumps(report, indent=2) + "\n")
+    temporary.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     temporary.replace(path)
 
 

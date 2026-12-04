@@ -5,8 +5,9 @@ Evidence-driven software investigation for coding agents. C++ first.
 **Development preview: 0.1.0.dev0. The requested v0.1.0 acceptance criteria are not yet met.**
 
 SourceWitness supplies portable engineering skills and a dependency-free Python CLI for repository inventory,
-audit planning, evidence ingestion, finding deduplication, Markdown/JSON/SARIF reporting, diagnostic parsing,
-evaluation scoring and explicitly trusted Linux execution under delegated cgroups.
+source scanning with compile-database coverage rating, audit planning, evidence ingestion, finding deduplication,
+Markdown/JSON/SARIF reporting, diagnostic parsing, evaluation scoring and explicitly trusted Linux execution
+under delegated cgroups.
 Your coding agent performs semantic investigation; the CLI does not contain a model.
 
 ## Quick start
@@ -44,6 +45,8 @@ Host-native automatic discovery is not yet verified. Installation refuses an exi
 ## Current capabilities
 
 - 46 portable entrypoints: the 45 requested specialist domains plus an audit router.
+- Deterministic `scan` command: generic build-tree exclusion, language/role classification, compile-database
+  detection and merging, realpath-canonicalized coverage rating and Markdown/JSON reports.
 - Four distinct investigation-depth plans, domain options and source-only procedures.
 - Strict TOML validation, root-cause fingerprints and explicit verification status.
 - Diagnostic command builders for Clang warnings/analyzer, clang-tidy and Cppcheck.

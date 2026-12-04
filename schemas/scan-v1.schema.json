@@ -1,0 +1,485 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SourceWitness scan 1.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "toolkit_version",
+    "status",
+    "target",
+    "repository",
+    "compile_databases",
+    "rating",
+    "wall_seconds",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "toolkit_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "revision",
+        "snapshot"
+      ],
+      "properties": {
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40,64}$"
+        },
+        "snapshot": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "required": [
+        "files",
+        "build_systems",
+        "snapshot",
+        "revision",
+        "truncated",
+        "skipped",
+        "cpp_files",
+        "translation_units",
+        "headers",
+        "languages",
+        "compile_databases",
+        "excluded_directories"
+      ],
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "size",
+              "cpp",
+              "language",
+              "role"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cpp": {
+                "type": "boolean"
+              },
+              "language": {
+                "type": "string"
+              },
+              "role": {
+                "enum": [
+                  "translation-unit",
+                  "header",
+                  "other"
+                ]
+              }
+            }
+          }
+        },
+        "build_systems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "snapshot": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40,64}$"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cpp_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "translation_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "headers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "languages": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "compile_databases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excluded_directories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "reason",
+              "marker"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "enum": [
+                  "name",
+                  "build-tree",
+                  "symlink"
+                ]
+              },
+              "marker": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "operation",
+              "message"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "operation": {
+                "enum": [
+                  "read",
+                  "traverse"
+                ]
+              },
+              "errno": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "compile_databases": {
+      "type": "object",
+      "required": [
+        "detected",
+        "rated"
+      ],
+      "properties": {
+        "detected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "context_fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "rating": {
+      "type": [
+        "null",
+        "object"
+      ],
+      "required": [
+        "compile_database",
+        "matched_files",
+        "missing_from_scan",
+        "missing_in_excluded_trees",
+        "external_files",
+        "uncompiled_translation_units",
+        "uncompiled_translation_units_by_directory",
+        "database_top_level_directories",
+        "coverage",
+        "header_coverage",
+        "inventory_translation_units",
+        "rating",
+        "limitations"
+      ],
+      "properties": {
+        "compile_database": {
+          "type": "object",
+          "required": [
+            "entries",
+            "unique_files",
+            "duplicates",
+            "alias_spells",
+            "config_conflicts",
+            "external_files"
+          ],
+          "properties": {
+            "entries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unique_files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "duplicates": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "alias_spells": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "config_conflicts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "external_files": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "matched_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing_from_scan": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing_in_excluded_trees": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "external_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "uncompiled_translation_units": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "uncompiled_translation_units_by_directory": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "database_top_level_directories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "required": [
+            "compiled_files_found",
+            "compile_database_files",
+            "fraction"
+          ],
+          "properties": {
+            "compiled_files_found": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "compile_database_files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fraction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "header_coverage": {
+          "type": "object",
+          "required": [
+            "approximation",
+            "include_directories",
+            "headers_total",
+            "headers_reachable",
+            "headers_unreachable",
+            "fraction",
+            "limitations"
+          ],
+          "properties": {
+            "approximation": {
+              "const": true
+            },
+            "include_directories": {
+              "type": "object",
+              "required": [
+                "under_root",
+                "external"
+              ],
+              "properties": {
+                "under_root": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "external": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "headers_total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "headers_reachable": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "headers_unreachable": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "fraction": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "limitations": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "inventory_translation_units": {
+          "type": "object",
+          "required": [
+            "total",
+            "with_compile_command"
+          ],
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "with_compile_command": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "rating": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "wall_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
