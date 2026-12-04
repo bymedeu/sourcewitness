@@ -28,6 +28,7 @@ def plan(root: Path, config: Config, workflow: str, tools: list[str], sanitizers
         stages = [
             "source-snapshot",
             "baseline-configure",
+            "baseline-build-map",
             "baseline-build",
             "baseline-tests",
             "compilation-context-analysis",

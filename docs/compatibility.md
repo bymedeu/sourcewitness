@@ -40,3 +40,8 @@ CMake/CTest 4.4.4 and Clang 23.1.1 were exercised through the complete CLI workf
 frame-stream fixture and the correct sample. The workflow preserves target compile definitions, include paths
 and C++20 requirements. Native host and model compatibility remain untested. Source-copy isolation does not
 establish hostile-code sandbox support. See cmake-workflow.md and cmake-integration-results.json.
+
+CMake File API codemodel 2.11 maps were genuinely collected from CMake 4.4.4 on Linux through the installed
+CLI for both configurations of the original multi-file fixture and the correct control. Native Windows/macOS
+parsing is not established by this Linux run; multi-configuration, generated-source and abstract-target scenarios
+have unit evidence only. See build-maps.md for the precise scope and remaining symbol-analysis limitations.

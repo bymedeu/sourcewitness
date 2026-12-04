@@ -77,3 +77,26 @@ GitHub rejected publication of the new workflow because the available OAuth cred
 scope. The optional runner configuration is retained at docs/ci/cmake-integration.yml.example; it is not
 an active Actions workflow. Code and real local evidence can be published independently. Activation and
 an actual GitHub runner execution remain open; no credential permissions were changed.
+
+## Verified pilot merge — issues #9–#13 and #31
+
+PR #33 merged at dbd42dc749ff83a5948bb382b96d1c8da7a9dd83 after both push and PR matrices passed
+all ten portable jobs. The linked completed issues are closed. The final installed-CLI dispatch rerun
+passed in a real bounded service (22.153 seconds wall, 12.797 CPU seconds, 77 MiB peak reported by systemd).
+These are integration resource observations, not performance benchmarks or a full audit-effectiveness evaluation.
+
+## Configuration-specific build maps — issue #34 (parent #14)
+
+Changed: the CMake workflow requests File API codemodel-v2 metadata and stores target/source/dependency maps
+for each configured build. The read-only build-map command parses existing replies. Maps preserve configured
+target identities, abstract/imported flags, source/generated membership, unresolved dependencies and provenance.
+Reported dependencies are explicitly build relationships that can include transitive edges. Missing replies
+leave an explicit blocked stage while feasible tests continue. Parsing has byte/object/item bounds.
+Validation: 139 local tests pass, with one Windows-only skip; 46 skills and all shipped schemas validate.
+Actual fresh-wheel CMake/CTest 4.4.4 integration with codemodel 2.11 passed under shared cpu.max 56000/100000:
+both baseline and instrumented maps contain the original library, its two source files and the dependent test
+target; the correct control also maps successfully. The installed read-only command and genuine maps validate
+against the new build-map schema. Service observations: 21.848 seconds wall, 12.828 CPU seconds, 77.8 MiB peak.
+Remaining: Windows/macOS map-parser execution awaits portable CI; generated/multi-configuration and abstract
+target cases are unit-tested, not separate real external-project integrations. Symbol/caller extraction,
+vendor classification and architecture reasoning remain open in #14. No model or benchmark claims follow.

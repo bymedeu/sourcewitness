@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/bymedeu/sourcewitness/schemas/build-map-v1.schema.json",
+  "title": "SourceWitness CMake build map v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "provenance",
+    "configurations",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "version",
+        "index",
+        "codemodel",
+        "source_root",
+        "build_root"
+      ],
+      "properties": {
+        "index": {
+          "type": "string"
+        },
+        "codemodel": {
+          "type": "string"
+        },
+        "source_root": {
+          "type": "string"
+        },
+        "build_root": {
+          "type": "string"
+        },
+        "format": {
+          "const": "CMake File API codemodel"
+        },
+        "version": {
+          "type": "object",
+          "required": [
+            "major",
+            "minor"
+          ],
+          "properties": {
+            "major": {
+              "const": 2
+            },
+            "minor": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "configurations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "targets",
+          "unresolved_dependencies"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name",
+                "type",
+                "abstract",
+                "imported",
+                "generator_provided",
+                "metadata_file",
+                "sources",
+                "build_dependencies"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "metadata_file": {
+                  "type": "string"
+                },
+                "abstract": {
+                  "type": "boolean"
+                },
+                "imported": {
+                  "type": "boolean"
+                },
+                "generator_provided": {
+                  "type": "boolean"
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "path",
+                      "location",
+                      "generated"
+                    ],
+                    "properties": {
+                      "path": {
+                        "type": "string"
+                      },
+                      "location": {
+                        "enum": [
+                          "source",
+                          "build",
+                          "external"
+                        ]
+                      },
+                      "generated": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "build_dependencies": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "unresolved_dependencies": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

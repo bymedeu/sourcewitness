@@ -7,6 +7,7 @@ from pathlib import Path
 
 import jsonschema
 
+from sourcewitness.build_map import load_map, request_codemodel
 from sourcewitness.config import Config
 from sourcewitness.findings import normalize
 from sourcewitness.scan import create
@@ -50,4 +51,31 @@ with tempfile.TemporaryDirectory() as temp:
         encoding="utf-8",
     )
     jsonschema.validate(create(tree), scan_schema)
-print("Configuration, finding and scan schemas validated")
+    build = tree / "build"
+    request_codemodel(build)
+    reply = build / ".cmake/api/v1/reply"
+    reply.mkdir()
+    (reply / "index-validation.json").write_text(
+        json.dumps(
+            {
+                "reply": {
+                    "client-sourcewitness": {"codemodel-v2": {"jsonFile": "model.json"}}
+                }
+            }
+        )
+    )
+    (reply / "model.json").write_text(
+        json.dumps(
+            {
+                "kind": "codemodel",
+                "version": {"major": 2, "minor": 0},
+                "paths": {"source": str(tree.resolve()), "build": str(build.resolve())},
+                "configurations": [{"name": "", "targets": []}],
+            }
+        )
+    )
+    jsonschema.validate(
+        load_map(build),
+        json.loads((root / "schemas/build-map-v1.schema.json").read_text()),
+    )
+print("Configuration, finding, scan and build-map schemas validated")

@@ -6,6 +6,7 @@ import time
 
 from .adapters import parse_diagnostics
 from .audit import create, ingest, save
+from .build_map import load_map, request_codemodel
 from .compilation import analysis_command, load_database
 from .execution import EnforcementUnavailable, run_trusted
 from .findings import normalize
@@ -75,6 +76,7 @@ class CMakeAudit:
         return result
 
     def configure(self, directory, instrumented=False):
+        request_codemodel(directory)
         args = [
             "cmake",
             "-S",
@@ -97,9 +99,31 @@ class CMakeAudit:
                 "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined",
                 "-DCMAKE_SHARED_LINKER_FLAGS=-fsanitize=address,undefined",
             ]
-        return (
+        completed = (
             self.execute(directory.name + ":configure", args)["status"] == "completed"
         )
+        if completed:
+            try:
+                self.report.setdefault("build_maps", {})[directory.name] = load_map(
+                    directory
+                )
+                if self.report["build_maps"][directory.name]["status"] == "partial":
+                    self.block(
+                        directory.name + ":build-map",
+                        "Unresolved CMake target dependencies; see build map",
+                    )
+                else:
+                    self.report["pipeline"]["stages"].append(
+                        {
+                            "name": directory.name + ":build-map",
+                            "status": "completed",
+                            "kind": "metadata",
+                        }
+                    )
+            except (OSError, ValueError) as exc:
+                self.block(directory.name + ":build-map", str(exc))
+            self.checkpoint()
+        return completed
 
     def build_and_test(self, directory, instrumented=False):
         built = self.execute(

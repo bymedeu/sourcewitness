@@ -156,6 +156,29 @@ class StageOutcomeTests(unittest.TestCase):
             if "-B" in argv:
                 build = Path(argv[argv.index("-B") + 1])
                 build.mkdir(parents=True, exist_ok=True)
+                reply = build / ".cmake/api/v1/reply"
+                reply.mkdir(parents=True)
+                (reply / "index-test.json").write_text(
+                    json.dumps(
+                        {
+                            "reply": {
+                                "client-sourcewitness": {
+                                    "codemodel-v2": {"jsonFile": "model.json"}
+                                }
+                            }
+                        }
+                    )
+                )
+                (reply / "model.json").write_text(
+                    json.dumps(
+                        {
+                            "kind": "codemodel",
+                            "version": {"major": 2, "minor": 0},
+                            "paths": {"source": str(audit.source), "build": str(build)},
+                            "configurations": [{"name": "Debug", "targets": []}],
+                        }
+                    )
+                )
                 if build.name == "sanitizers" and instrumented_configure_fails:
                     status = "failed"
                 else:
@@ -200,6 +223,23 @@ class StageOutcomeTests(unittest.TestCase):
         baseline = next(task for task in report["tasks"] if task["id"] == "baseline")
         self.assertEqual(baseline["state"], "blocked")
         self.assertTrue(report["test_suites"]["baseline"]["no_tests"])
+
+    def test_missing_map_is_blocked_without_hiding_executed_tests(self):
+        with patch(
+            "sourcewitness.cmake_audit.load_map",
+            side_effect=ValueError("missing map fixture"),
+        ):
+            report = self.run_scenario(
+                '<testsuite><testcase name="normal"/></testsuite>'
+            )
+        self.assertEqual(report["pipeline"]["status"], "partial")
+        self.assertEqual(report["test_suites"]["baseline"]["counts"]["passed"], 1)
+        self.assertTrue(
+            any(
+                stage["name"] == "baseline:build-map" and stage["status"] == "blocked"
+                for stage in report["pipeline"]["stages"]
+            )
+        )
 
     def test_all_skipped_suite_does_not_establish_coverage(self):
         report = self.run_scenario(

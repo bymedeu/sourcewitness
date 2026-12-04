@@ -9,6 +9,7 @@ Sources consulted during development (documentation research is not integration 
 - [Linux cgroups v2](https://docs.kernel.org/admin-guide/cgroup-v2.html): hierarchy, cpu.max and inherited membership.
 - [Windows Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects): investigated, backend not implemented.
 - [Clang analyzer](https://clang.llvm.org/docs/ClangStaticAnalyzer.html) and [ASan](https://clang.llvm.org/docs/AddressSanitizer.html): genuine local experiments.
+- [CMake File API](https://cmake.org/cmake/help/latest/manual/cmake-file-api.7.html): original codemodel-v2 map reader; build dependency semantics, generated-source markers and configuration provenance.
 - [libFuzzer](https://llvm.org/docs/LibFuzzer.html): original harness compilation and crash reproduction.
 - [FuzzTest](https://github.com/google/fuzztest/blob/main/doc/quickstart-cmake.md): investigated; integration unfinished.
 - [Mull](https://mull-project.com/getting-started/installation/): compiler-plugin LLVM matching; no compatible installation exercised.

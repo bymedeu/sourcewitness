@@ -59,6 +59,38 @@ def markdown(report: dict) -> str:
             + (f" — {stage['reason']}" if stage.get("reason") else "")
             for stage in report["pipeline"]["stages"]
         ]
+    for build, build_map in report.get("build_maps", {}).items():
+        lines += [
+            "",
+            f"## Build map: {build}",
+            "",
+            f"Metadata status: {build_map['status']}. Build dependencies can include transitive edges.",
+            "",
+        ]
+        for config in build_map["configurations"]:
+            lines += [
+                f"Configuration: {config['name'] or '(unspecified)'}; {len(config['targets'])} targets.",
+                "",
+            ]
+            names = {target["id"]: target["name"] for target in config["targets"]}
+            for target in config["targets"][:20]:
+                dependencies = (
+                    ", ".join(
+                        names.get(item, item) for item in target["build_dependencies"]
+                    )
+                    or "none reported"
+                )
+                lines.append(
+                    f"- {target['name']} ({target['type']}): {len(target['sources'])} sources; build dependencies: {dependencies}"
+                )
+            if len(config["targets"]) > 20:
+                lines.append("- Additional targets retained in audit.json.")
+            lines += [
+                "",
+                f"Unresolved dependencies: {', '.join(config['unresolved_dependencies']) or 'none'}",
+                "",
+            ]
+        lines += [f"- {item}" for item in build_map["limitations"]]
     for name, suite in report.get("test_suites", {}).items():
         lines += [
             "",
