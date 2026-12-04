@@ -14,7 +14,7 @@ repos:
         language: system
         entry: cppcheck --enable=warning,performance,portability --error-exitcode=1
         types_or: [c, c++]
-        exclude: ^examples/repro/
+        exclude: ^examples/(repro|frame-stream)/
         require_serial: true
         stages: [pre-push]
       - id: complexity-evidence

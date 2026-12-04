@@ -4,6 +4,7 @@ import json
 import time
 from pathlib import Path
 
+from . import __version__
 from .config import Config
 from .discovery import discover
 from .findings import deduplicate
@@ -98,7 +99,7 @@ def create(root: Path, config: Config) -> dict:
         previous = phase
     return {
         "schema_version": "1.0",
-        "toolkit_version": "0.1.0.dev0",
+        "toolkit_version": __version__,
         "status": "partial",
         "config": config.to_dict(),
         "target": {"revision": context["revision"], "snapshot": context["snapshot"]},

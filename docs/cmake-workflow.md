@@ -1,0 +1,72 @@
+# CMake investigation workflow
+
+The development CLI can now coordinate an existing CMake project rather than only inventorying files.
+This workflow is currently Linux-only, requires Clang and CMake/CTest 3.21+, and uses the existing delegated
+resource boundary. It executes explicitly trusted project build scripts and tests from an isolated source copy.
+The copy protects ordinary audit-only operation; it is not a complete execution sandbox.
+
+## Run
+
+Create a configuration file outside the target:
+
+```toml
+depth = "deep"
+execution = "tool-assisted"
+modification_policy = "audit-only"
+compile_jobs = 1
+tool_seconds = 120
+wall_seconds = 1800
+```
+
+Within an environment with an established cgroups v2 delegation:
+
+```sh
+sourcewitness audit /path/to/project \
+  --config /path/to/config.toml \
+  --workflow cmake \
+  --tool clang-analyzer \
+  --sanitizers \
+  --trust-target \
+  --cgroup-parent /sys/fs/cgroup/DELEGATION \
+  --output /tmp/sourcewitness-project-audit
+```
+
+The output must be a new directory outside the target. `--sanitizers` is optional.
+`clang-analyzer` is the CMake workflow's default analysis when no `--tool` is given.
+Other compilation-context choices are `warnings` and `clang-tidy`.
+The command returns 3 because agent semantic investigation remains unfinished, even when the deterministic
+pipeline completes. Inspect `pipeline.status`, recorded stages and `test_suites` in audit.json.
+
+## What the workflow does
+
+1. Checks the resource boundary and creates a bounded source copy, retaining a file-hash manifest.
+2. Configures a fresh Debug build with Clang and an exported compilation database.
+3. Builds with explicit parallelism and runs existing CTest cases serially.
+4. Parses CTest's JUnit artifact, preserving failed, passed, skipped and missing-test outcomes.
+5. Analyzes each translation unit with its actual include paths, definitions, language standard and working directory.
+6. Optionally builds and tests a separate instrumented configuration, then repeats failing instrumented cases.
+7. Checkpoints JSON, Markdown and SARIF after stages and verifies copied source files still match the original target.
+
+Static diagnostics stay candidates. A source-located runtime diagnostic can be recorded as reproduced;
+repeated execution is explicitly not independent agent verification. Production reachability, impact,
+false positives and root-cause review still need the agent.
+
+## Practical constraints
+
+- Root CMakeLists.txt and Unix Makefiles generator are required. No arbitrary preset or toolchain-file support yet.
+- FetchContent acquisition is disabled; acquire approved dependencies separately before execution.
+  This setting does not prevent arbitrary project code from using the network.
+- Unsupported compiler flags produce blocked translation-unit tasks instead of silently approximating context.
+  Response files and compiler plugins are unsupported.
+- External sources outside the copied workspace are rejected. Directory symlinks need a future explicit policy.
+- Generated files may differ from normal production builds. Debug results do not establish Release behavior.
+- Storage is checked between stages; there is no hard aggregate disk quota.
+- Per-command output is bounded separately from output artifact sizes. Source copies and logs remain local unless
+  you explicitly publish them. Review artifacts for private data before sharing.
+- Existing external agent processes remain outside the command runner's resource boundary.
+
+The original frame-stream example demonstrates a multi-file project whose ordinary tests pass but whose
+instrumented tests identify a defect. The sample example is a correct control. These are development fixtures,
+not evidence of effectiveness on independently maintained real-world projects.
+
+See cmake-integration-results.json for actual measurements. Broad model/host evaluation is still pending.

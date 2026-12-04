@@ -39,13 +39,21 @@ class Boundary:
         self.memory_percent = memory_percent
 
     @contextmanager
-    def lease(self):
+    def lease(self, timeout=30):
         import fcntl
 
         # A local kernel lock coordinates sessions without creating lock files.
         descriptor = os.open(self.parent, os.O_RDONLY | os.O_DIRECTORY)
         try:
-            fcntl.flock(descriptor, fcntl.LOCK_EX)
+            deadline = time.monotonic() + timeout
+            while True:
+                try:
+                    fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() >= deadline:
+                        raise EnforcementUnavailable("shared job lease timed out")
+                    time.sleep(0.02)
             yield
         finally:
             os.close(descriptor)
@@ -53,71 +61,72 @@ class Boundary:
     def establish(self):
         self.register_shared_parent()
         with self.lease():
-            info = capacity()
-            if info["detection_errors"] or info["effective_memory_bytes"] is None:
-                raise EnforcementUnavailable("cannot establish effective capacity")
-            # Include quotas on the selected delegation, even if not an ancestor
-            # of the calling agent. Otherwise sibling delegation can overestimate.
-            cpus = info["effective_cpus"]
-            memory = info["effective_memory_bytes"]
-            current = self.parent
-            while True:
-                for name in ("cpu.max", "memory.max"):
-                    file = current / name
-                    if file.exists():
-                        value = file.read_text().split()
-                        if value[0] != "max":
-                            if name == "cpu.max":
-                                cpus = min(cpus, int(value[0]) / int(value[1]))
-                            else:
-                                memory = min(memory, int(value[0]))
-                if current == current.parent:
-                    break
-                current = current.parent
-            quota = max(1, int(cpus * self.cpu_percent / 100 * 100000))
-            page_size = os.sysconf("SC_PAGE_SIZE")
-            memory_limit = (
-                int(memory * self.memory_percent / 100) // page_size * page_size
-            )
-            settings = {
-                "cpu.max": f"{quota} 100000",
-                "memory.max": str(memory_limit),
-                "memory.swap.max": "0",
-                "pids.max": "256",
-            }
-            try:
-                self.path.mkdir(exist_ok=True)
-                populated = "populated 1" in (self.path / "cgroup.events").read_text()
-                if populated:
-                    if any(
-                        (self.path / key).read_text().strip() != value
-                        for key, value in settings.items()
-                    ):
-                        raise EnforcementUnavailable(
-                            "active sessions have incompatible resource limits"
-                        )
-                else:
-                    for key, value in settings.items():
-                        (self.path / key).write_text(value)
-                burst = self.path / "cpu.max.burst"
-                if burst.exists():
-                    burst.write_text("0")
+            return self._establish_locked()
+
+    def _establish_locked(self):
+        info = capacity()
+        if info["detection_errors"] or info["effective_memory_bytes"] is None:
+            raise EnforcementUnavailable("cannot establish effective capacity")
+        # Include quotas on the selected delegation, even if not an ancestor
+        # of the calling agent. Otherwise sibling delegation can overestimate.
+        cpus = info["effective_cpus"]
+        memory = info["effective_memory_bytes"]
+        current = self.parent
+        while True:
+            for name in ("cpu.max", "memory.max"):
+                file = current / name
+                if file.exists():
+                    value = file.read_text().split()
+                    if value[0] != "max":
+                        if name == "cpu.max":
+                            cpus = min(cpus, int(value[0]) / int(value[1]))
+                        else:
+                            memory = min(memory, int(value[0]))
+            if current == current.parent:
+                break
+            current = current.parent
+        quota = max(1, int(cpus * self.cpu_percent / 100 * 100000))
+        page_size = os.sysconf("SC_PAGE_SIZE")
+        memory_limit = int(memory * self.memory_percent / 100) // page_size * page_size
+        settings = {
+            "cpu.max": f"{quota} 100000",
+            "memory.max": str(memory_limit),
+            "memory.swap.max": "0",
+            "pids.max": "256",
+        }
+        try:
+            self.path.mkdir(exist_ok=True)
+            populated = "populated 1" in (self.path / "cgroup.events").read_text()
+            if populated:
                 if any(
                     (self.path / key).read_text().strip() != value
                     for key, value in settings.items()
                 ):
-                    raise EnforcementUnavailable("resource limit readback failed")
-            except OSError as exc:
-                raise EnforcementUnavailable(
-                    f"cgroup delegation unavailable: {exc}"
-                ) from exc
-            return {
-                "backend": "cgroup-v2",
-                "quota": settings["cpu.max"],
-                "memory_max": settings["memory.max"],
-                "hard_limit_verified": True,
-                "coverage": "commands launched through this shared delegation only",
-            }
+                    raise EnforcementUnavailable(
+                        "active sessions have incompatible resource limits"
+                    )
+            else:
+                for key, value in settings.items():
+                    (self.path / key).write_text(value)
+            burst = self.path / "cpu.max.burst"
+            if burst.exists():
+                burst.write_text("0")
+            if any(
+                (self.path / key).read_text().strip() != value
+                for key, value in settings.items()
+            ):
+                raise EnforcementUnavailable("resource limit readback failed")
+        except OSError as exc:
+            raise EnforcementUnavailable(
+                f"cgroup delegation unavailable: {exc}"
+            ) from exc
+        return {
+            "backend": "cgroup-v2",
+            "quota": settings["cpu.max"],
+            "memory_max": settings["memory.max"],
+            "hard_limit_verified": True,
+            "coverage": "commands launched through this shared delegation only",
+        }
 
     def register_shared_parent(self):
         """Prevent cooperating sessions from silently choosing separate quotas."""
@@ -155,15 +164,26 @@ class Boundary:
 
 
 def run_trusted(
-    argv: list[str], boundary: Boundary, timeout=120, output_limit=1024**2
+    argv: list[str],
+    boundary: Boundary,
+    timeout=120,
+    output_limit=1024**2,
+    cwd: Path | None = None,
+    env_overrides: dict | None = None,
+    file_limit=128 * 1024**2,
 ) -> dict:
     """Execute trusted argv under the shared cgroup; serialize expensive jobs."""
     if not argv or timeout <= 0 or output_limit < 1:
         raise ValueError("nonempty command and positive bounds required")
-    enforcement = boundary.establish()
+    boundary.register_shared_parent()
+    requested_at = time.monotonic()
     # Keep one shared expensive job active; future scheduling may broaden this.
-    with boundary.lease(), tempfile.TemporaryFile() as output:
+    with boundary.lease(timeout=timeout), tempfile.TemporaryFile() as output:
+        enforcement = boundary._establish_locked()
         started = time.monotonic()
+        remaining = timeout - (started - requested_at)
+        if remaining <= 0:
+            raise EnforcementUnavailable("command budget exhausted while queued")
         code = "import os,sys,resource; resource.setrlimit(resource.RLIMIT_FSIZE,(int(sys.argv[2]),int(sys.argv[2]))); open(sys.argv[1]+'/cgroup.procs','w').write(str(os.getpid())); os.execvpe(sys.argv[3],sys.argv[3:],os.environ)"
         env = {
             k: os.environ[k]
@@ -178,16 +198,21 @@ def run_trusted(
                 "MAKEFLAGS": "-j1",
             }
         )
+        if env_overrides:
+            if set(env_overrides) - {"ASAN_OPTIONS", "UBSAN_OPTIONS"}:
+                raise ValueError("unsupported execution environment override")
+            env.update(env_overrides)
         process = subprocess.Popen(
-            [sys.executable, "-c", code, str(boundary.path), str(output_limit), *argv],
+            [sys.executable, "-c", code, str(boundary.path), str(file_limit), *argv],
             stdout=output,
             stderr=subprocess.STDOUT,
             env=env,
             start_new_session=True,
+            cwd=cwd,
         )
         status = "completed"
         try:
-            process.wait(timeout=timeout)
+            process.wait(timeout=remaining)
         except subprocess.TimeoutExpired:
             status = "timeout"
         finally:

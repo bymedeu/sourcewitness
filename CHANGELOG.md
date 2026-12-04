@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0.dev1 — CMake workflow checkpoint
+
+Added source snapshots, compilation database interpretation, CMake/CTest coordination, structured test results,
+compilation-context static analysis and an optional second instrumented build with repeat reproduction.
+Source integrity is checked and reports are checkpointed after stages. Resource policies are now verified
+while holding the shared execution lease; queue waits are bounded. Output-log limits and artifact limits are separate.
+
 ## 0.1.0.dev0 — unreleased development preview
 
 Portable C++ skills, deterministic inventory/planning, candidate evidence ingestion, reports, diagnostic

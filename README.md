@@ -2,7 +2,7 @@
 
 Evidence-driven software investigation for coding agents. C++ first.
 
-**Development preview: 0.1.0.dev0. The requested v0.1.0 acceptance criteria are not yet met.**
+**Development preview: 0.1.0.dev1. The requested v0.1.0 acceptance criteria are not yet met.**
 
 SourceWitness supplies portable engineering skills and a dependency-free Python CLI for repository inventory,
 source scanning with compile-database coverage rating, audit planning, evidence ingestion, finding deduplication,
@@ -52,10 +52,11 @@ Host-native automatic discovery is not yet verified. Installation refuses an exi
 - Diagnostic command builders for Clang warnings/analyzer, clang-tidy and Cppcheck.
 - Experimental Linux cgroup runner with shared serialization, CPU/memory/pid caps, timeout and descendant cleanup.
 - Deterministic task scheduler tested with simulated workers; no native agent dispatch.
-- Original C++ fixture and real Linux integration experiments.
+- Checkpointed CMake build/test/analysis workflow using actual compilation context and an optional instrumented build.
+- Original multi-file C++ fixture and correct-control integration experiments.
 
 See [architecture](docs/architecture.md), [usage](docs/usage.md), [compatibility](docs/compatibility.md),
-[resource controls](docs/resources.md), [acceptance ledger](docs/acceptance.md), and [development report](docs/development-report.md).
+[resource controls](docs/resources.md), [CMake workflow](docs/cmake-workflow.md), [acceptance ledger](docs/acceptance.md), and [development report](docs/development-report.md).
 
 ## Important limits
 

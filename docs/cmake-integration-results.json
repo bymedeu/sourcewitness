@@ -1,0 +1,95 @@
+{
+  "status": "passed",
+  "fixture": "original frame-stream development fixture",
+  "baseline": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0
+  },
+  "instrumented": {
+    "passed": 2,
+    "failed": 1,
+    "skipped": 0
+  },
+  "reproduced_findings": 1,
+  "repeated_failures": {
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0
+  },
+  "source_unchanged": true,
+  "correct_control_findings": 0,
+  "enforcement": {
+    "backend": "cgroup-v2",
+    "quota": "56000 100000",
+    "memory_max": "858992640",
+    "hard_limit_verified": true,
+    "coverage": "commands launched through this shared delegation only"
+  },
+  "stages": [
+    {
+      "name": "cmake:version",
+      "status": "completed"
+    },
+    {
+      "name": "ctest:version",
+      "status": "completed"
+    },
+    {
+      "name": "clang++:version",
+      "status": "completed"
+    },
+    {
+      "name": "baseline:configure",
+      "status": "completed"
+    },
+    {
+      "name": "baseline:build",
+      "status": "completed"
+    },
+    {
+      "name": "baseline:tests",
+      "status": "completed"
+    },
+    {
+      "name": "clang-analyzer",
+      "status": "completed"
+    },
+    {
+      "name": "clang-analyzer",
+      "status": "completed"
+    },
+    {
+      "name": "clang-analyzer",
+      "status": "completed"
+    },
+    {
+      "name": "sanitizers:configure",
+      "status": "completed"
+    },
+    {
+      "name": "sanitizers:build",
+      "status": "completed"
+    },
+    {
+      "name": "sanitizers:tests",
+      "status": "failed"
+    },
+    {
+      "name": "sanitizers:repeat-failed",
+      "status": "failed"
+    }
+  ],
+  "tool_versions": {
+    "cmake": [
+      "cmake version 4.4.4"
+    ],
+    "ctest": [
+      "ctest version 4.4.4"
+    ],
+    "clang++": [
+      "clang version 23.1.1"
+    ]
+  },
+  "semantic_review": "not performed by CLI"
+}
