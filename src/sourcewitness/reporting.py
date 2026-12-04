@@ -33,6 +33,7 @@ def markdown(report: dict) -> str:
         ]
         lines += [
             f"- {stage['name']}: {stage['status']}"
+            + (f" — {stage['reason']}" if stage.get("reason") else "")
             for stage in report["pipeline"]["stages"]
         ]
     for name, suite in report.get("test_suites", {}).items():

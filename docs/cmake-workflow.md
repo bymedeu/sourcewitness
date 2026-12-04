@@ -70,3 +70,11 @@ instrumented tests identify a defect. The sample example is a correct control. T
 not evidence of effectiveness on independently maintained real-world projects.
 
 See cmake-integration-results.json for actual measurements. Broad model/host evaluation is still pending.
+
+## Outcome semantics
+
+`pipeline.status` is `completed` when selected checks finish without test failures,
+`completed-with-test-failures` when completed checks observe failing tests, and `partial` when requested
+work is blocked, timed out or lacks executed test coverage. Baseline setup/build failures and unavailable
+prerequisites have explicit failure/blocked states. Top-level audit status remains partial while agent
+semantic investigation is unfinished. Actual per-stage and per-suite records are authoritative.

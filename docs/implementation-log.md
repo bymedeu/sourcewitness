@@ -29,3 +29,14 @@ directory handling. Execution-specific path containment, source existence, NUL c
 Validation: relative-directory/both-representation and ambiguous-configuration regressions pass with the full suite.
 Remaining: multiple commands per source require explicit future configuration selection (#15); execution currently
 reports this limitation rather than silently selecting a different build configuration.
+
+## Stage and coverage outcomes — issue #12
+
+Changed: empty/all-skipped suites, missing artifacts, unexplained tool failures, timeouts and blocked analysis
+are distinct from observed failing tests. Baseline coverage follows actual results; a failed optional build
+leaves the pipeline partial. Resource-establishment failures also preserve a blocked report before any target
+execution. Report text includes actionable stage reasons and is written as UTF-8.
+Validation: regressions cover missing execution boundaries, empty/all-skipped suites, failed optional configuration,
+normal observed test failures and partial timeout artifacts. Full local checks pass.
+Remaining: broader execution environments and real project configurations are tracked separately; no complete
+semantic review or successful baseline is inferred from deterministic pipeline completion.

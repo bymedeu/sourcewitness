@@ -40,9 +40,9 @@ class CMakeAudit:
     def checkpoint(self):
         self.report["wall_seconds"] = time.monotonic() - self.started
         save(self.report, self.output)
-        (self.output / "audit.md").write_text(markdown(self.report))
+        (self.output / "audit.md").write_text(markdown(self.report), encoding="utf-8")
         (self.output / "audit.sarif").write_text(
-            json.dumps(sarif(self.report), indent=2) + "\n"
+            json.dumps(sarif(self.report), indent=2) + "\n", encoding="utf-8"
         )
 
     def execute(self, name, argv, cwd=None, env=None):
@@ -61,7 +61,11 @@ class CMakeAudit:
         self.report["executions"].append(result)
         self.report["resources"] = result["enforcement"]
         self.report["pipeline"]["stages"].append(
-            {"name": name, "status": result["status"]}
+            {
+                "name": name,
+                "status": result["status"],
+                "kind": "test" if "--output-junit" in argv else "command",
+            }
         )
         self.checkpoint()
         if result["output_truncated"]:
@@ -135,12 +139,29 @@ class CMakeAudit:
             env=env,
         )
         if not junit.exists():
+            self.block(directory.name + ":test-results", "Missing CTest JUnit artifact")
             self.report["limitations"].append(
                 f"{directory.name}: no test-result artifact; test execution did not establish coverage."
             )
             return None
         results = parse_junit(junit, self.source)
         results["execution_status"] = executed["status"]
+        executed_count = results["counts"]["passed"] + results["counts"]["failed"]
+        results["coverage_status"] = "investigated"
+        if not executed_count:
+            results["coverage_status"] = "blocked"
+            self.block(
+                directory.name + ":test-coverage",
+                "No test cases executed (missing or all skipped)",
+            )
+        elif executed["status"] == "timeout" or (
+            executed["status"] != "completed" and not results["counts"]["failed"]
+        ):
+            results["coverage_status"] = "partial"
+            self.block(
+                directory.name + ":test-coverage",
+                "CTest execution did not complete with explained test outcomes",
+            )
         self.report.setdefault("test_suites", {})[directory.name] = results
         if instrumented:
             ingest(self.report, sanitizer_findings(results, self.source))
@@ -189,11 +210,21 @@ class CMakeAudit:
     def static_analysis(self, baseline):
         database = baseline / "compile_commands.json"
         if not database.exists():
-            self.report["limitations"].append(
-                "No compilation database; static analysis blocked."
+            self.block(
+                "static-analysis", "No compilation database; static analysis blocked."
             )
             return
-        for unit in load_database(database, self.output / "workspace"):
+        try:
+            units = load_database(database, self.output / "workspace")
+        except (ValueError, OSError) as exc:
+            self.block("static-analysis", str(exc))
+            return
+        if not units:
+            self.block(
+                "static-analysis",
+                "Compilation database contains no analyzable translation units",
+            )
+        for unit in units:
             for tool in self.tools:
                 try:
                     argv = analysis_command(unit, tool)
@@ -212,7 +243,6 @@ class CMakeAudit:
                 self.checkpoint()
 
     def run(self):
-        self.report["resources"] = self.boundary.establish()
         self.output.mkdir(parents=True)
         self.report["limitations"] = [
             "Agent semantic review remains unfinished; this is a deterministic CMake investigation.",
@@ -221,6 +251,7 @@ class CMakeAudit:
             "Clean tests and analysis do not prove correctness.",
         ]
         try:
+            self.report["resources"] = self.boundary.establish()
             self.manifest = snapshot(self.target, self.source, self.config.disk_bytes)
             self.report["source_snapshot"] = self.manifest
             self.checkpoint()
@@ -231,6 +262,7 @@ class CMakeAudit:
         finally:
             if self.manifest:
                 self.report["target_unchanged"] = unchanged(self.target, self.manifest)
+            self.sync_coverage()
             self.checkpoint()
         return self.report
 
@@ -261,10 +293,42 @@ class CMakeAudit:
             instrumented = self.output / "workspace" / "sanitizers"
             if self.configure(instrumented, True):
                 self.build_and_test(instrumented, True)
+        stages = self.report["pipeline"]["stages"]
+        incomplete = any(
+            stage["status"] in {"blocked", "timeout"}
+            or (stage["status"] == "failed" and stage.get("kind") != "test")
+            for stage in stages
+        )
+        failures = any(
+            suite["counts"]["failed"]
+            for suite in self.report.get("test_suites", {}).values()
+        )
+        self.report["pipeline"]["status"] = (
+            "partial"
+            if incomplete
+            else ("completed-with-test-failures" if failures else "completed")
+        )
+
+    def block(self, name, reason):
+        self.report["pipeline"]["stages"].append(
+            {"name": name, "status": "blocked", "reason": reason}
+        )
+        self.report["limitations"].append(f"{name}: {reason}")
+
+    def sync_coverage(self):
+        suite = self.report.get("test_suites", {}).get("baseline")
         for task in self.report["tasks"]:
             if task["id"] == "baseline":
-                task.update(
-                    state="investigated",
-                    note="Existing tests executed; inspect recorded failures/skips. This does not establish semantic completeness.",
+                task["state"] = (
+                    suite.get("coverage_status", "blocked") if suite else "blocked"
                 )
-        self.report["pipeline"]["status"] = "completed-with-observations"
+                task["note"] = (
+                    f"Recorded existing-test outcomes: {suite['counts']}; semantic review remains separate."
+                    if suite
+                    else "Baseline prerequisites or result collection were blocked; see pipeline stages."
+                )
+        if self.manifest and not self.report.get("target_unchanged", True):
+            self.report["pipeline"]["status"] = "partial"
+            self.report["limitations"].append(
+                "Target changed during investigation; revision reconciliation is required."
+            )
