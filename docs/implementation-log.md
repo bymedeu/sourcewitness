@@ -100,3 +100,19 @@ against the new build-map schema. Service observations: 21.848 seconds wall, 12.
 Remaining: Windows/macOS map-parser execution awaits portable CI; generated/multi-configuration and abstract
 target cases are unit-tested, not separate real external-project integrations. Symbol/caller extraction,
 vendor classification and architecture reasoning remain open in #14. No model or benchmark claims follow.
+
+## Shared-client and memory-limit evidence — issue #36 (parent #25)
+
+Changed: the runner captures kernel memory.events deltas under the execution lease and reports a cgroup
+OOM kill as failure even if its parent exits zero. It records termination reasons separately from return codes,
+retains timeout semantics and surfaces the memory-limit reason in CMake stage reports. Missing/malformed
+event accounting fails explicitly instead of fabricating counters.
+Validation: the fresh installed package passed the real dedicated-service experiment with two simultaneous
+client sessions and two nested CPU workers each. Commands serialized, actual descendant cgroup paths matched,
+and a conflicting live parent was rejected. Aggregate usage was 2.513003 CPU seconds over 4.803388 wall seconds
+against a 0.56-CPU quota (44 throttled periods; assertion ceiling 2.989897 CPU seconds includes 0.3 tolerance).
+The bounded memory experiment recorded one oom_kill and accurately failed a parent-return-zero run.
+Timeout cleanup left no descendants. The service retained CPUQuota=70% and MemoryMax=256M; it completed in
+5.709 seconds with 213.2 MiB peak reported by systemd. Classification/report regressions and full checks pass.
+Remaining: pressure hysteresis/admission, broader contention, Windows/macOS enforcement, disk quotas and
+external-agent supervision remain open in #25. These real cooperating-process tests do not establish sandboxing.

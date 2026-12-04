@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "enforcement": {
+    "backend": "cgroup-v2",
+    "quota": "56000 100000",
+    "memory_max": "214745088",
+    "hard_limit_verified": true,
+    "coverage": "commands launched through this shared delegation only"
+  },
+  "simultaneous_clients": 2,
+  "nested_cpu_workers_per_client": 2,
+  "serialized_job_intervals": true,
+  "nested_cgroup_inheritance": true,
+  "aggregate_cpu": {
+    "cpu_seconds": 2.513003,
+    "wall_seconds": 4.803387623000162,
+    "allowed_cpu_seconds_with_tolerance": 2.989897068880091,
+    "throttled_periods": 44
+  },
+  "conflicting_parent_rejected": true,
+  "memory_limit_result": {
+    "status": "failed",
+    "returncode": 0,
+    "termination_reason": "cgroup-oom-kill",
+    "resource_events": {
+      "memory": {
+        "low": 0,
+        "high": 0,
+        "max": 37,
+        "oom": 1,
+        "oom_kill": 1,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    }
+  },
+  "timeout": "timeout",
+  "descendants_remaining": false,
+  "scope": "cooperating installed Python clients on Linux cgroups v2; not external-agent or hostile-code containment"
+}
