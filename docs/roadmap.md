@@ -28,6 +28,7 @@ bounded child issues. Completion requires actual verification and publication, n
 | [#28](https://github.com/bymedeu/sourcewitness/issues/28) | Build held-out C++ evaluation and budget-matched experiments | #16, #17 |
 | [#29](https://github.com/bymedeu/sourcewitness/issues/29) | Evaluate and strengthen all portable specialist skills | #17, #28 |
 | [#30](https://github.com/bymedeu/sourcewitness/issues/30) | Close remaining initial-release acceptance gaps | #13, #16, #27, #28 |
+| [#31](https://github.com/bymedeu/sourcewitness/issues/31) | Keep planning free of target execution (child of #17) | none |
 
 Current implementation evidence and residual limits are recorded in implementation-log.md. The original
 35-item acceptance ledger remains authoritative for release completion; closing a workstream does not

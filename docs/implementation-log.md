@@ -59,3 +59,14 @@ produced zero findings. Source contents and permissions remained unchanged. The 
 56000/100000 CPU time with verified memory.max readback. Full suite: 124 tests, one Windows-only skip.
 Remaining: the optional GitHub workflow has not run; other platforms, arbitrary CMake configurations,
 independent verification and agent semantic review are not established by this experiment.
+
+## Read-only planning — issue #31 (parent #17)
+
+Self-review found that plan shared audit dispatch and could execute selected tools or a CMake campaign.
+Changed: plan now records proposed steps, dependencies, selected analysis/instrumentation, prerequisites
+and blockers in JSON and Markdown. It never establishes execution boundaries or starts target commands,
+including when trust/execution switches are supplied. Audit dispatch retains its separate execution path.
+Validation: CLI regressions exercise both workflows, explicit tools, instrumentation, source-only settings,
+missing CMakeLists.txt and invalid instrumentation combinations. 128 tests pass, one Windows-only skip.
+Remaining: repository-specific risk planning, symbolic maps and automatic capability-driven selection are
+still open under #14/#17; these proposed stages do not claim semantic investigation has occurred.

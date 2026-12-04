@@ -23,6 +23,29 @@ def markdown(report: dict) -> str:
         "",
     ]
     lines += [f"- {t['id']}: {t['state']} — {t['note']}" for t in report["tasks"]]
+    if "execution_plan" in report:
+        plan = report["execution_plan"]
+        lines += [
+            "",
+            "## Proposed execution (not started)",
+            "",
+            f"Workflow: {plan['workflow']}; tools: {', '.join(plan['tools']) or 'none'}; instrumented: {plan['sanitizers']}",
+            "",
+            *[f"- {step['id']}: {step['state']}" for step in plan["steps"]],
+            "",
+            "Prerequisites:",
+            "",
+            *[f"- {item}" for item in plan["prerequisites"]],
+            "",
+            "Known blockers:",
+            "",
+            *(
+                [f"- {item}" for item in plan["blockers"]]
+                or [
+                    "None identified by read-only planning; execution prerequisites remain unverified."
+                ]
+            ),
+        ]
     if "pipeline" in report:
         lines += [
             "",

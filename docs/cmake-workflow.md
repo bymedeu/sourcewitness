@@ -37,6 +37,11 @@ Other compilation-context choices are `warnings` and `clang-tidy`.
 The command returns 3 because agent semantic investigation remains unfinished, even when the deterministic
 pipeline completes. Inspect `pipeline.status`, recorded stages and `test_suites` in audit.json.
 
+Replace `audit` with `plan` to record proposed stages, selected tools, dependencies and prerequisites
+without running any target command, making a source copy or establishing an execution boundary.
+Planning does not require `--trust-target` or `--cgroup-parent`. Source-only settings and a missing root
+CMakeLists.txt appear as blockers. A plan is not evidence that any proposed stage has executed.
+
 ## What the workflow does
 
 1. Checks the resource boundary and creates a bounded source copy, retaining a file-hash manifest.
