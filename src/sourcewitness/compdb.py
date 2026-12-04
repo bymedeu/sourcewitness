@@ -96,9 +96,9 @@ def load(path: Path) -> dict:
             )
         if not isinstance(file, str) or not file:
             raise ValueError(f"compile database entry {index} requires a string 'file'")
-        if ("arguments" in entry) == ("command" in entry):
+        if "arguments" not in entry and "command" not in entry:
             raise ValueError(
-                f"compile database entry {index} requires exactly one of"
+                f"compile database entry {index} requires at least one of"
                 " 'arguments' or 'command'"
             )
         if "arguments" in entry:

@@ -38,6 +38,25 @@ class CompDbTests(unittest.TestCase):
             )
             self.assertEqual(database["duplicates"], [])
 
+    def test_arguments_take_precedence_over_command(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            source = root / "a.cpp"
+            source.write_text("int a();")
+            args = ["clang++", "-DFROM_ARRAY=1", "-c", "a.cpp"]
+            database = write(
+                root,
+                [
+                    {
+                        "directory": str(root),
+                        "file": "a.cpp",
+                        "arguments": args,
+                        "command": "clang++ -DDIFFERENT=1 -c a.cpp",
+                    }
+                ],
+            )
+            self.assertEqual(command_for(database, source), args)
+
     def test_command_string_form(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()
@@ -136,7 +155,7 @@ class CompDbTests(unittest.TestCase):
             for entries in [
                 ["not-an-object"],
                 [{"directory": ".", "file": "a.cpp"}],
-                [dict(good, arguments=["clang++"], command="clang++ -c a.cpp")],
+                [dict(good, arguments=[], command="clang++ -c a.cpp")],
                 [{"file": "a.cpp", "command": "clang++ -c a.cpp"}],
                 [{"directory": ".", "command": "clang++ -c a.cpp"}],
                 [{"directory": 1, "file": "a.cpp", "command": "clang++ -c a.cpp"}],

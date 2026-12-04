@@ -15,6 +15,12 @@ Changed: reject non-directory targets, record directory traversal and file-read 
 Verified: scan/discovery and full-suite regressions include a portable injected traversal failure and regular-file target rejection. The independent real permission-denied probe is also rerun on this Linux host.
 Limits: this records encountered filesystem errors; it does not guarantee a transactionally consistent view of a concurrently changing repository.
 
+## Issue #3 — compilation representation preference
+
+Changed: accept command objects containing both representations and prefer the validated arguments array. Invalid or empty preferred arrays still fail validation rather than falling back silently.
+Verified: regression with conflicting command/arguments definitions selects the arguments array; the independent both-fields probe passes.
+Limits: command-string dialect handling is tracked separately in issue #5.
+
 ## Remaining toolkit upgrades
 
 Native host/model evaluation, broader compiler-option support, full execution isolation, resource-pressure handling, held-out evaluation and the overall v0.1.0 acceptance criteria remain unfinished. These corrections do not certify target correctness.
