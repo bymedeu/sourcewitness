@@ -279,6 +279,45 @@ class CompDbTests(unittest.TestCase):
             with self.subTest(argv=argv), self.assertRaises(ValueError):
                 _compile_parts(argv)
 
+    def test_source_before_dependency_flags(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            source = root / "a.cpp"
+            source.write_text("int a();")
+            database = write(
+                root,
+                [
+                    {
+                        "directory": str(root),
+                        "file": "a.cpp",
+                        "arguments": [
+                            "g++",
+                            "-c",
+                            "a.cpp",
+                            "-MD",
+                            "-MF",
+                            "a.d",
+                            "-MTa.o",
+                            "-I",
+                            "include",
+                        ],
+                    }
+                ],
+            )
+            argv = tool_argv(database, "clang-analyzer", source)
+            self.assertEqual(argv[0], "clang++")
+            self.assertNotIn("-MF", argv)
+            self.assertNotIn("-MD", argv)
+            self.assertNotIn("-MTa.o", argv)
+            self.assertNotIn("a.cpp", argv)
+            self.assertEqual(argv[-1], str(source))
+            self.assertIn("include", argv)
+
+    def test_dependency_operand_required(self):
+        for flag in ["-MF", "-MT", "-MQ", "-MJ"]:
+            with self.subTest(flag=flag), self.assertRaises(ValueError):
+                _compile_parts(["clang++", "a.cpp", flag])
+
     def test_merge_databases(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()

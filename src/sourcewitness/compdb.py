@@ -17,24 +17,64 @@ def _resolved_key(directory: str, file: str) -> str:
     return _normalized(joined)
 
 
-def _compile_parts(argv: list[str]) -> tuple[list[str], str]:
+def _compile_parts(
+    argv: list[str], source: Path | None = None, directory: str | None = None
+) -> tuple[list[str], str]:
     if not argv or not all(isinstance(token, str) for token in argv):
         raise ValueError("compile command must be a nonempty list of strings")
-    kept, index = [], 0
+    flags, sources, index = [], [], 1
+    output_pairs = {"-o", "-MF", "-MT", "-MQ", "-MJ"}
+    dependency_flags = {"-c", "-M", "-MM", "-MD", "-MMD", "-MP", "-MG"}
+    context_pairs = {
+        "-I",
+        "-isystem",
+        "-iquote",
+        "-idirafter",
+        "-include",
+        "-imacros",
+        "-D",
+        "-U",
+        "-x",
+        "-isysroot",
+        "--sysroot",
+        "-target",
+        "--target",
+        "-Xclang",
+    }
     while index < len(argv):
         token = argv[index]
-        if token == "-c":
-            index += 1
-        elif token == "-o":
-            if index + 1 >= len(argv):
-                raise ValueError("compile command has '-o' without a path")
+        if token in output_pairs or token in context_pairs:
+            if index + 1 >= len(argv) or argv[index + 1].startswith("-"):
+                raise ValueError(f"compile command has {token!r} without an operand")
+            if token in context_pairs:
+                flags.extend(argv[index : index + 2])
             index += 2
-        else:
-            kept.append(token)
+            continue
+        if token in dependency_flags or any(
+            token.startswith(flag) for flag in ("-MF", "-MT", "-MQ", "-MJ")
+        ):
             index += 1
-    if len(kept) < 2 or kept[-1].startswith("-"):
-        raise ValueError("compile command must name a compiler and a source file")
-    return kept[1:-1], kept[-1]
+            continue
+        if token.startswith(("-o", "@")):
+            raise ValueError("joined output flags and response files are unsupported")
+        candidate = Path(directory or ".") / token
+        is_source = not token.startswith("-") and (
+            candidate.resolve() == source.resolve()
+            if source is not None
+            else Path(token).suffix.lower() in {".c", ".cc", ".cpp", ".cxx", ".c++"}
+        )
+        if is_source:
+            sources.append(token)
+        elif token.startswith("-"):
+            flags.append(token)
+        else:
+            raise ValueError(f"unsupported positional compile argument: {token}")
+        index += 1
+    if len(sources) != 1:
+        raise ValueError(
+            "compile command must identify exactly one recorded source file"
+        )
+    return flags, sources[0]
 
 
 def load(path: Path) -> dict:
@@ -132,12 +172,13 @@ def tool_argv(database: dict, tool: str, source: Path) -> list[str]:
         raise ValueError(f"unsupported compile-database tool: {tool}")
     source = Path(source).resolve(strict=True)
     argv = command_for(database, source)
-    flags, _recorded_source = _compile_parts(argv)
+    entry = database["entries"][_normalized(str(source))]
+    flags, _recorded_source = _compile_parts(argv, source, entry["directory"])
     if tool == "clang-tidy":
         return ["clang-tidy", str(source), "--", *flags]
     if tool == "clang-analyzer":
         return [
-            argv[0],
+            "clang" if source.suffix.lower() == ".c" else "clang++",
             "--analyze",
             "-Xanalyzer",
             "-analyzer-output=text",
