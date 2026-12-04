@@ -78,6 +78,46 @@ def _compile_parts(
     return flags, sources[0]
 
 
+def _split_command(command: str, directory: str) -> list[str]:
+    if not command.strip() or "\0" in command:
+        raise ValueError(
+            "compile command must be nonempty and contain no NUL characters"
+        )
+    if os.name != "nt":
+        drive, _ = ntpath.splitdrive(directory)
+        if drive:
+            raise ValueError(
+                "Windows command strings require Windows; provide an arguments array on this host"
+            )
+        return shlex.split(command)
+    # Use the platform parser rather than interpreting Windows paths as POSIX escapes.
+    import ctypes
+    from ctypes import wintypes
+
+    quoted, slashes = False, 0
+    for character in command:
+        if character == '"' and slashes % 2 == 0:
+            quoted = not quoted
+        slashes = slashes + 1 if character == "\\" else 0
+    if quoted:
+        raise ValueError("unclosed quoted command")
+    shell = ctypes.WinDLL("shell32", use_last_error=True)
+    parse = shell.CommandLineToArgvW
+    parse.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_int)]
+    parse.restype = ctypes.POINTER(wintypes.LPWSTR)
+    count = ctypes.c_int()
+    pointer = parse(command, ctypes.byref(count))
+    if not pointer:
+        raise ValueError("Windows command parsing failed")
+    free = ctypes.WinDLL("kernel32").LocalFree
+    free.argtypes = [ctypes.c_void_p]
+    free.restype = ctypes.c_void_p
+    try:
+        return [pointer[index] for index in range(count.value)]
+    finally:
+        free(ctypes.cast(pointer, ctypes.c_void_p))
+
+
 def load(path: Path) -> dict:
     path = Path(path)
     try:
@@ -118,7 +158,7 @@ def load(path: Path) -> dict:
                     f"compile database entry {index} 'command' must be a string"
                 )
             try:
-                argv = shlex.split(command)
+                argv = _split_command(command, directory)
             except ValueError as exc:
                 raise ValueError(
                     f"compile database entry {index} has an unparseable command: {exc}"

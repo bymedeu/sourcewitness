@@ -27,6 +27,12 @@ Changed: relative working directories are normalized against the directory conta
 Verified: source lookup from an unrelated process directory and the independent source-rating probe pass.
 Limits: a database from another operating system still needs an explicit path-mapping policy; no foreign filesystem mapping is inferred.
 
+## Issue #5 — Windows command strings
+
+Changed: native Windows command strings use CommandLineToArgvW with explicit ownership/cleanup; POSIX commands retain shlex. A Windows database command string on a POSIX host is rejected with instructions to supply an arguments array, rather than silently corrupting paths.
+Verified: the portable dialect/rejection regression passes locally; native quoting/backslash round trips are exercised by Windows CI, not claimed from this Linux host.
+Limits: cross-platform database replay still needs explicit path mapping; unmatched quoting is rejected, and command strings are parsed but never executed by the loader.
+
 ## Remaining toolkit upgrades
 
 Native host/model evaluation, broader compiler-option support, full execution isolation, resource-pressure handling, held-out evaluation and the overall v0.1.0 acceptance criteria remain unfinished. These corrections do not certify target correctness.

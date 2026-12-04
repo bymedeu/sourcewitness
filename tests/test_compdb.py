@@ -175,6 +175,8 @@ class CompDbTests(unittest.TestCase):
             root = Path(temp)
             good = {"directory": ".", "file": "a.cpp", "command": "clang++ -c a.cpp"}
             for entries in [
+                [dict(good, command="")],
+                [dict(good, command="   ")],
                 ["not-an-object"],
                 [{"directory": ".", "file": "a.cpp"}],
                 [dict(good, arguments=[], command="clang++ -c a.cpp")],
@@ -185,7 +187,7 @@ class CompDbTests(unittest.TestCase):
                 [{"directory": ".", "file": "a.cpp", "arguments": "clang++ -c a.cpp"}],
                 [{"directory": ".", "file": "a.cpp", "arguments": ["clang++", 1]}],
                 [{"directory": ".", "file": "a.cpp", "arguments": []}],
-                [{"directory": ".", "file": "a.cpp", "command": "clang++ 'unclosed"}],
+                [{"directory": ".", "file": "a.cpp", "command": 'clang++ "unclosed'}],
             ]:
                 with self.subTest(entries=entries), self.assertRaises(ValueError):
                     write(root, entries)
@@ -358,6 +360,39 @@ class CompDbTests(unittest.TestCase):
         for flag in ["-MF", "-MT", "-MQ", "-MJ"]:
             with self.subTest(flag=flag), self.assertRaises(ValueError):
                 _compile_parts(["clang++", "a.cpp", flag])
+
+    def test_windows_string_contract(self):
+        entry = {
+            "directory": r"C:\repo",
+            "file": r"C:\repo\a.cpp",
+            "command": r"clang++ -IC:\repo\include -c C:\repo\a.cpp",
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            if os.name == "nt":
+                result = write(Path(temp), [entry])
+                self.assertIn(
+                    r"-IC:\repo\include",
+                    next(iter(result["entries"].values()))["arguments"],
+                )
+            else:
+                with self.assertRaisesRegex(ValueError, "arguments array"):
+                    write(Path(temp), [entry])
+
+    @unittest.skipUnless(os.name == "nt", "native Windows parsing")
+    def test_native_windows_quoting_round_trip(self):
+        import subprocess
+
+        from sourcewitness.compdb import _split_command
+
+        values = [
+            "clang++",
+            r"-IC:\path with spaces\include",
+            '-DNAME=a "quoted" value',
+            r"C:\repo\a.cpp",
+        ]
+        self.assertEqual(
+            _split_command(subprocess.list2cmdline(values), r"C:\repo"), values
+        )
 
     def test_merge_databases(self):
         with tempfile.TemporaryDirectory() as temp:
