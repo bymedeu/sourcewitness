@@ -1,0 +1,40 @@
+name: Bounded installed CMake integration
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: bounded-cmake-integration
+  cancel-in-progress: false
+jobs:
+  integration:
+    # Opt-in runner with working systemd user services and cgroups v2 delegation.
+    # A missing labelled runner leaves this queued; it is not a successful test.
+    runs-on: [self-hosted, linux, sourcewitness-cgroups]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install fresh wheel
+        shell: bash
+        run: |
+          python -m pip wheel . --no-deps --wheel-dir "$RUNNER_TEMP/sw-wheels"
+          python -m venv "$RUNNER_TEMP/sw-pilot"
+          "$RUNNER_TEMP/sw-pilot/bin/python" -m pip install --no-deps "$RUNNER_TEMP"/sw-wheels/sourcewitness-*.whl
+      - name: Exercise trusted original fixtures under shared limits
+        shell: bash
+        run: |
+          systemd-run --user --wait --pipe --collect \
+            --unit="sourcewitness-pilot-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --property=Delegate=yes --property=CPUQuota=70% \
+            --property=MemoryMax=1G --property=TasksMax=128 \
+            --property=RuntimeMaxSec=900 \
+            --working-directory="$GITHUB_WORKSPACE" \
+            /usr/bin/env -u PYTHONPATH "$RUNNER_TEMP/sw-pilot/bin/python" \
+            scripts/cmake_integration.py "$RUNNER_TEMP/cmake-integration-results.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bounded-cmake-results
+          path: ${{ runner.temp }}/cmake-integration-results.json
+          if-no-files-found: error

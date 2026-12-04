@@ -48,6 +48,10 @@ def main(argv=None):
         )
         p.add_argument("--cgroup-parent", type=Path)
         p.add_argument("--trust-target", action="store_true")
+        p.add_argument(
+            "--workflow", choices=["inventory", "cmake"], default="inventory"
+        )
+        p.add_argument("--sanitizers", action="store_true")
     p = sub.add_parser("scan")
     p.add_argument("target", type=Path)
     p.add_argument("--output", type=Path, required=True)
@@ -105,8 +109,38 @@ def main(argv=None):
             target = args.target.resolve(strict=True)
             if args.output.resolve().is_relative_to(target):
                 raise ValueError("audit output must be outside the target repository")
-            result = create(target, config)
-            if args.tool:
+            if args.sanitizers and args.workflow != "cmake":
+                raise ValueError("--sanitizers requires --workflow cmake")
+            if args.workflow == "cmake" and "cppcheck" in args.tool:
+                raise ValueError(
+                    "CMake compilation-context workflow does not support Cppcheck yet"
+                )
+            if action == "plan":
+                from .planning import plan
+
+                result = plan(target, config, args.workflow, args.tool, args.sanitizers)
+            elif args.workflow == "cmake":
+                from .cmake_audit import CMakeAudit
+
+                if not args.trust_target or args.cgroup_parent is None:
+                    raise EnforcementUnavailable(
+                        "CMake workflow requires --trust-target and --cgroup-parent"
+                    )
+                result = CMakeAudit(
+                    target,
+                    args.output,
+                    config,
+                    Boundary(
+                        args.cgroup_parent,
+                        config.cpu_max_percent,
+                        config.memory_max_percent,
+                    ),
+                    args.tool or ["clang-analyzer"],
+                    args.sanitizers,
+                ).run()
+            else:
+                result = create(target, config)
+            if action == "audit" and args.tool and args.workflow == "inventory":
                 if not args.trust_target or args.cgroup_parent is None:
                     raise EnforcementUnavailable(
                         "tools require --trust-target and a shared --cgroup-parent; unfamiliar targets need external isolation"
@@ -126,7 +160,11 @@ def main(argv=None):
                     args.tool,
                     config.tool_seconds,
                 )
-            elif config.execution != "source-only":
+            elif (
+                action == "audit"
+                and config.execution != "source-only"
+                and args.workflow == "inventory"
+            ):
                 result["limitations"].append(
                     "Tool-assisted execution requested but no tools selected; no tools executed."
                 )

@@ -3,6 +3,7 @@
 import json
 from urllib.parse import quote
 
+from . import __version__
 from .findings import VERIFIED
 
 
@@ -22,6 +23,51 @@ def markdown(report: dict) -> str:
         "",
     ]
     lines += [f"- {t['id']}: {t['state']} — {t['note']}" for t in report["tasks"]]
+    if "execution_plan" in report:
+        plan = report["execution_plan"]
+        lines += [
+            "",
+            "## Proposed execution (not started)",
+            "",
+            f"Workflow: {plan['workflow']}; tools: {', '.join(plan['tools']) or 'none'}; instrumented: {plan['sanitizers']}",
+            "",
+            *[f"- {step['id']}: {step['state']}" for step in plan["steps"]],
+            "",
+            "Prerequisites:",
+            "",
+            *[f"- {item}" for item in plan["prerequisites"]],
+            "",
+            "Known blockers:",
+            "",
+            *(
+                [f"- {item}" for item in plan["blockers"]]
+                or [
+                    "None identified by read-only planning; execution prerequisites remain unverified."
+                ]
+            ),
+        ]
+    if "pipeline" in report:
+        lines += [
+            "",
+            "## Deterministic workflow",
+            "",
+            f"Status: {report['pipeline']['status']}",
+            "",
+        ]
+        lines += [
+            f"- {stage['name']}: {stage['status']}"
+            + (f" — {stage['reason']}" if stage.get("reason") else "")
+            for stage in report["pipeline"]["stages"]
+        ]
+    for name, suite in report.get("test_suites", {}).items():
+        lines += [
+            "",
+            f"## Test suite: {name}",
+            "",
+            f"Counts: {json.dumps(suite['counts'])}; no tests: {suite['no_tests']}",
+            "",
+        ]
+        lines += [f"- {test['name']}: {test['status']}" for test in suite["tests"]]
     for title, selected in [
         ("Verified findings", lambda f: f["verification_status"] in VERIFIED),
         (
@@ -81,7 +127,7 @@ def sarif(report: dict) -> dict:
         "version": "2.1.0",
         "runs": [
             {
-                "tool": {"driver": {"name": "SourceWitness", "version": "0.1.0.dev0"}},
+                "tool": {"driver": {"name": "SourceWitness", "version": __version__}},
                 "results": results,
             }
         ],

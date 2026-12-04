@@ -38,3 +38,18 @@ also now uses os.devnull rather than a hardcoded POSIX path. The earlier failed/
 Complexity investigation identified long dispatch and resource-control functions. These remain maintainability
 debt, not demonstrated correctness defects. The project-specific hook profile reports complexity signals and
 excludes only intentional defect specimens from the static-analysis gate; product examples still pass it.
+
+## CMake workflow checkpoint
+
+Implemented and unit-tested source snapshots, compilation context parsing, structured CTest outcomes, and
+checkpointed pipeline orchestration. Found and corrected a resource-policy verification race by holding the
+execution lease while applying/read-checking the policy. Queue waits now have a deadline. Separated log bounds
+from artifact size limits so linked executables are not accidentally restricted to log-size budgets.
+
+The first frame-stream experiment stopped in a standard-library bounds assertion. The original fixture was
+adjusted to exercise its raw-buffer path, retaining the same deliberately omitted length check; this allowed
+the optional instrumented build to exercise the intended regression scenario. This is a development fixture
+change, not a correction or modification to an external project.
+
+Static results are not auto-promoted to verified findings. Repeat test execution records same-worker evidence
+and is never described as independent verification. Full semantic investigation and host evaluation remain open.

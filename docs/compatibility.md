@@ -33,3 +33,10 @@ Source-only scanner: a historical ten-job CI run validated portable tests on Lin
 configured the original compile-db-sample fixture on Linux/macOS. External large-project measurements were
 reported by earlier sessions and have not been independently rerun in the correction pass. Current native
 Windows parsing requires the corresponding Windows CI test. See docs/scanner-v1.md and docs/review-fixes.md.
+
+## Development update: CMake workflow
+
+CMake/CTest 4.4.4 and Clang 23.1.1 were exercised through the complete CLI workflow on the original multi-file
+frame-stream fixture and the correct sample. The workflow preserves target compile definitions, include paths
+and C++20 requirements. Native host and model compatibility remain untested. Source-copy isolation does not
+establish hostile-code sandbox support. See cmake-workflow.md and cmake-integration-results.json.

@@ -20,7 +20,7 @@ Scanner v1 acceptance criteria and executed evidence are recorded in scanner-v1.
 | 13 | Fuzz harness | partial | Real libFuzzer seeded-crash reproduction; sustained campaign/minimization unfinished. |
 | 14 | Mutation execution | blocked | Mull unavailable; compatible toolchain not provisioned. |
 | 15 | Benchmark | partial | Five real synthetic samples; full measurement integrity infrastructure unfinished. |
-| 16 | Missing tools | partial | Detection and unavailable adapter errors; full campaign integration pending. |
+| 16 | Missing tools | pass for CMake pilot | Installed CLI with missing prerequisites persists an accurately blocked report. Other campaigns remain incomplete. |
 | 17 | Failed builds | pass | Original invalid source produces accurately classified compiler failure. |
 | 18 | Timeout cleanup | pass | Real timeout and cgroup populated-state checks. |
 | 19 | Aggregate CPU | pass | Three competing child processes under measured shared fractional quota. |
@@ -35,7 +35,7 @@ Scanner v1 acceptance criteria and executed evidence are recorded in scanner-v1.
 | 28 | Missing host fallback | partial | Manual packaged instructions; no actual generic-host run. |
 | 29 | Single-agent operation | pass | All development and deterministic use without subagents. |
 | 30 | Simulated multiworker scheduling | pass | DAG, exclusivity, pressure and admission tests. |
-| 31 | Target unchanged | pass | Snapshot assertion for normal source-only audit. |
+| 31 | Target unchanged | pass | Source-only audit and real installed CMake workflow preserve content and executable modes on original fixtures. |
 | 32 | Credential isolation | blocked | No hostile-target sandbox implementation shipped. |
 | 33 | README quick start | pass | Fresh wheel CLI, sample audit exit 3 and skill install reproduced. |
 | 34 | Partial reports | pass | Explicit partial status, unfinished tasks and limitations. |

@@ -1,0 +1,79 @@
+# Implementation log and remaining upgrades
+
+Every implementation change is tracked in a GitHub issue before modification. A commit alone does not close an issue: regression evidence and publication are required.
+
+## CMake workflow — issue #9
+
+Starting point: the preserved local prototype adds a copied-source CMake baseline, existing CTest execution,
+compilation-context analysis, an optional instrumented configuration, repeated failure evidence and checkpointed reports.
+Its recorded original-fixture experiment succeeded, but it has known commit blockers tracked in #10–#13.
+The prototype is checkpointed on a development branch rather than advertised as ready for main.
+
+Verification at checkpoint: 114 local tests ran successfully (one native Windows test skipped on Linux);
+Ruff lint/format and 46 skill entrypoint checks passed. These checks do not replace the combined integration run.
+
+Required before completion: snapshot metadata/traversal correction (#10), shared database loading (#11),
+precise stage outcomes (#12), and post-integration verification (#13).
+
+## Snapshot correction — issue #10
+
+Changed: copies retain file metadata including executable modes; traversal errors stop the snapshot and are
+reported by the pipeline as blocked. Manifests include modes and source integrity checks detect mode changes.
+Validation: executable-mode and traversal-error regressions added; full local suite and formatting/lint pass.
+Remaining: directory-link policy and transactionally consistent snapshots of changing source trees remain future work.
+
+## Shared compilation loading — issue #11
+
+Changed: the CMake workflow now uses compdb.load for format, dialect, representation preference and relative
+directory handling. Execution-specific path containment, source existence, NUL checks and option validation remain separate.
+Validation: relative-directory/both-representation and ambiguous-configuration regressions pass with the full suite.
+Remaining: multiple commands per source require explicit future configuration selection (#15); execution currently
+reports this limitation rather than silently selecting a different build configuration.
+
+## Stage and coverage outcomes — issue #12
+
+Changed: empty/all-skipped suites, missing artifacts, unexplained tool failures, timeouts and blocked analysis
+are distinct from observed failing tests. Baseline coverage follows actual results; a failed optional build
+leaves the pipeline partial. Resource-establishment failures also preserve a blocked report before any target
+execution. Report text includes actionable stage reasons and is written as UTF-8.
+Validation: regressions cover missing execution boundaries, empty/all-skipped suites, failed optional configuration,
+normal observed test failures and partial timeout artifacts. Full local checks pass.
+Remaining: broader execution environments and real project configurations are tracked separately; no complete
+semantic review or successful baseline is inferred from deterministic pipeline completion.
+
+## Roadmap tracking — issues #9–#30
+
+All workstreams from the remaining-work assessment are recorded in GitHub with acceptance criteria and
+dependency links. docs/roadmap.md indexes them. Issue bodies require a pre-implementation change log, actual
+test evidence, publication references and explicit remaining upgrades. Unavailable platform/model evidence
+remains open rather than being represented by mocked compatibility results.
+
+## Installed CMake integration — issue #13
+
+Changed: the integration driver invokes the wheel-installed console command. It adds genuine failed
+configure/build, no-test, executable-script and missing-tool cases alongside the existing original
+defective and correct fixtures. A manually dispatched workflow targets explicitly labelled delegated runners.
+Validation: fresh wheel installation and the real Linux systemd/cgroups v2 run passed. Baseline 3/3 tests
+passed; the instrumented build reproduced one defect, its rerun failed consistently, and the correct control
+produced zero findings. Source contents and permissions remained unchanged. The shared child quota was
+56000/100000 CPU time with verified memory.max readback. Full suite: 124 tests, one Windows-only skip.
+Remaining: the optional GitHub workflow is an inactive template (see #32); other platforms, arbitrary CMake configurations,
+independent verification and agent semantic review are not established by this experiment.
+
+## Read-only planning — issue #31 (parent #17)
+
+Self-review found that plan shared audit dispatch and could execute selected tools or a CMake campaign.
+Changed: plan now records proposed steps, dependencies, selected analysis/instrumentation, prerequisites
+and blockers in JSON and Markdown. It never establishes execution boundaries or starts target commands,
+including when trust/execution switches are supplied. Audit dispatch retains its separate execution path.
+Validation: CLI regressions exercise both workflows, explicit tools, instrumentation, source-only settings,
+missing CMakeLists.txt and invalid instrumentation combinations. 128 tests pass, one Windows-only skip.
+Remaining: repository-specific risk planning, symbolic maps and automatic capability-driven selection are
+still open under #14/#17; these proposed stages do not claim semantic investigation has occurred.
+
+## CI activation blocked — issue #32
+
+GitHub rejected publication of the new workflow because the available OAuth credential lacks workflow
+scope. The optional runner configuration is retained at docs/ci/cmake-integration.yml.example; it is not
+an active Actions workflow. Code and real local evidence can be published independently. Activation and
+an actual GitHub runner execution remain open; no credential permissions were changed.

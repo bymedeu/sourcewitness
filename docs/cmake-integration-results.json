@@ -1,0 +1,116 @@
+{
+  "status": "passed",
+  "invocation": "installed console entrypoint",
+  "failure_cases": {
+    "configure": "baseline-configure-failed",
+    "no-tests": "partial",
+    "script": "partial",
+    "build": "baseline-build-or-test-blocked",
+    "missing-tools": "blocked"
+  },
+  "fixture": "original frame-stream development fixture",
+  "baseline": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0
+  },
+  "instrumented": {
+    "passed": 2,
+    "failed": 1,
+    "skipped": 0
+  },
+  "reproduced_findings": 1,
+  "repeated_failures": {
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0
+  },
+  "source_unchanged": true,
+  "correct_control_findings": 0,
+  "enforcement": {
+    "backend": "cgroup-v2",
+    "quota": "56000 100000",
+    "memory_max": "858992640",
+    "hard_limit_verified": true,
+    "coverage": "commands launched through this shared delegation only"
+  },
+  "stages": [
+    {
+      "name": "cmake:version",
+      "status": "completed",
+      "kind": "command"
+    },
+    {
+      "name": "ctest:version",
+      "status": "completed",
+      "kind": "command"
+    },
+    {
+      "name": "clang++:version",
+      "status": "completed",
+      "kind": "command"
+    },
+    {
+      "name": "baseline:configure",
+      "status": "completed",
+      "kind": "command"
+    },
+    {
+      "name": "baseline:build",
+      "status": "completed",
+      "kind": "command"
+    },
+    {
+      "name": "baseline:tests",
+      "status": "completed",
+      "kind": "test"
+    },
+    {
+      "name": "clang-analyzer",
+      "status": "completed",
+      "kind": "command"
+    },
+    {
+      "name": "clang-analyzer",
+      "status": "completed",
+      "kind": "command"
+    },
+    {
+      "name": "clang-analyzer",
+      "status": "completed",
+      "kind": "command"
+    },
+    {
+      "name": "sanitizers:configure",
+      "status": "completed",
+      "kind": "command"
+    },
+    {
+      "name": "sanitizers:build",
+      "status": "completed",
+      "kind": "command"
+    },
+    {
+      "name": "sanitizers:tests",
+      "status": "failed",
+      "kind": "test"
+    },
+    {
+      "name": "sanitizers:repeat-failed",
+      "status": "failed",
+      "kind": "test"
+    }
+  ],
+  "tool_versions": {
+    "cmake": [
+      "cmake version 4.4.4"
+    ],
+    "ctest": [
+      "ctest version 4.4.4"
+    ],
+    "clang++": [
+      "clang version 23.1.1"
+    ]
+  },
+  "semantic_review": "not performed by CLI"
+}
