@@ -25,9 +25,9 @@ Scanner v1 acceptance criteria and executed evidence are recorded in scanner-v1.
 | 18 | Timeout cleanup | pass | Real timeout and cgroup populated-state checks. |
 | 19 | Aggregate CPU | pass | Three competing child processes under measured shared fractional quota. |
 | 20 | Nested inheritance | pass | Bootstrap, command and descendant processes share tested cgroup. |
-| 21 | Concurrent sessions | partial | Shared locks and parent registry implemented; competing-session stress not executed. |
+| 21 | Concurrent sessions | pass for cooperating Linux clients | Two simultaneous installed clients, nested workers, aggregate CPU measurement and conflicting-parent rejection executed. External-agent and hostile containment excluded. |
 | 22 | Unsupported enforcement | partial | Fake delegation rejection tested; Windows/macOS actual tests pending. |
-| 23 | Memory/concurrency | partial | Real memory.max readback and simulated admission; OOM stress not executed. |
+| 23 | Memory/concurrency | partial | Real memory.max/OOM event evidence and competing-session serialization passed; dynamic pressure/admission remains simulated. |
 | 24 | Normalize/deduplicate | pass | Unit tests including verification promotion. |
 | 25 | JSON/SARIF schemas | partial | Finding/config schemas validated; official SARIF validation pending. |
 | 26 | Issue dry-run | pass | Preview bodies and stable fingerprints unit-tested; publication not implemented. |

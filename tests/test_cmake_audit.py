@@ -87,6 +87,33 @@ class CMakeAuditTests(unittest.TestCase):
                     [],
                 )
 
+    def test_memory_limit_failure_has_a_reported_stage_reason(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target = root / "target"
+            target.mkdir()
+            (target / "CMakeLists.txt").write_text("project(test)")
+            audit = CMakeAudit(
+                target,
+                root / "out",
+                Config(execution="tool-assisted"),
+                DummyBoundary(),
+                [],
+            )
+            outcome = {
+                "status": "failed",
+                "returncode": 0,
+                "termination_reason": "cgroup-oom-kill",
+                "output_truncated": False,
+                "enforcement": DummyBoundary().establish(),
+            }
+            with patch("sourcewitness.cmake_audit.run_trusted", return_value=outcome):
+                audit.execute("baseline:build", ["cmake", "--build", "."])
+            self.assertIn(
+                "memory limit", audit.report["pipeline"]["stages"][-1]["reason"]
+            )
+            self.assertIn("memory limit", (root / "out/audit.md").read_text())
+
     def test_failed_configuration_is_checkpointed_without_test_claims(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

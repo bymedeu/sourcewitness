@@ -68,6 +68,13 @@ class CMakeAudit:
                 "kind": "test" if "--output-junit" in argv else "command",
             }
         )
+        if result.get("termination_reason") == "cgroup-oom-kill":
+            self.report["pipeline"]["stages"][-1]["reason"] = (
+                "Cgroup memory limit killed a workload process; command completion does not establish success."
+            )
+            self.report["limitations"].append(
+                name + ": workload process killed by the cgroup memory limit."
+            )
         self.checkpoint()
         if result["output_truncated"]:
             self.report["limitations"].append(

@@ -21,6 +21,37 @@ class EnforcementUnavailable(RuntimeError):
     pass
 
 
+def memory_events(path):
+    """Read kernel counters; unavailable/malformed accounting fails explicitly."""
+    try:
+        counters = {
+            key: int(value)
+            for key, value in (
+                line.split()
+                for line in (path / "memory.events").read_text().splitlines()
+            )
+        }
+        if not {"oom", "oom_kill"}.issubset(counters) or any(
+            value < 0 for value in counters.values()
+        ):
+            raise ValueError("missing or negative memory counters")
+        return counters
+    except (OSError, ValueError) as exc:
+        raise EnforcementUnavailable(
+            f"memory event accounting unavailable: {exc}"
+        ) from exc
+
+
+def classify_exit(returncode, timed_out, events):
+    if timed_out:
+        return "timeout", "timeout"
+    if events.get("oom_kill", 0):
+        return "failed", "cgroup-oom-kill"
+    if returncode == 0:
+        return "completed", "exited"
+    return "failed", "signal" if returncode < 0 else "nonzero-exit"
+
+
 class Boundary:
     def __init__(self, parent: Path, cpu_percent=80, memory_percent=80):
         if not 0 < cpu_percent <= 80 or not 0 < memory_percent <= 80:
@@ -180,6 +211,7 @@ def run_trusted(
     # Keep one shared expensive job active; future scheduling may broaden this.
     with boundary.lease(timeout=timeout), tempfile.TemporaryFile() as output:
         enforcement = boundary._establish_locked()
+        memory_before = memory_events(boundary.path)
         started = time.monotonic()
         remaining = timeout - (started - requested_at)
         if remaining <= 0:
@@ -236,12 +268,24 @@ def run_trusted(
                     time.sleep(0.01)
         output.seek(0)
         data = output.read(output_limit)
+        memory_after = memory_events(boundary.path)
+        if any(
+            memory_after.get(key, -1) < value for key, value in memory_before.items()
+        ):
+            raise EnforcementUnavailable("memory event counters changed unexpectedly")
+        memory_delta = {
+            key: value - memory_before.get(key, 0)
+            for key, value in memory_after.items()
+        }
+        status, termination_reason = classify_exit(
+            process.returncode, status == "timeout", memory_delta
+        )
         return {
             "argv": argv,
             "returncode": process.returncode,
-            "status": status
-            if status == "timeout"
-            else ("completed" if process.returncode == 0 else "failed"),
+            "status": status,
+            "termination_reason": termination_reason,
+            "resource_events": {"memory": memory_delta},
             "wall_seconds": time.monotonic() - started,
             "output": data.decode(errors="replace"),
             "output_truncated": len(data) >= output_limit,
