@@ -116,3 +116,17 @@ Timeout cleanup left no descendants. The service retained CPUQuota=70% and Memor
 5.709 seconds with 213.2 MiB peak reported by systemd. Classification/report regressions and full checks pass.
 Remaining: pressure hysteresis/admission, broader contention, Windows/macOS enforcement, disk quotas and
 external-agent supervision remain open in #25. These real cooperating-process tests do not establish sandboxing.
+
+## Snapshot file-set integrity — issue #38
+
+Reproduced: adding a new source file after a snapshot incorrectly left unchanged=true. The old check only
+visited previously recorded entries. Changed: the snapshot and integrity check share a traversal policy;
+integrity compares the included file set, contents, modes and link destinations. Size changes are rejected
+before rehashing. Traversal errors and new directory links invalidate the check. Documented exclusions and
+empty-directory metadata remain outside the integrity claim; atomic concurrent snapshots are not provided.
+Validation: addition/removal, same-byte link retargeting, directory-link, size-before-hash, traversal-error,
+exclusion, mode and content regressions pass. Full local suite: 150 tests, one Windows-native skip on Linux.
+The final fresh installed-wheel CMake integration also passed after both resource and integrity corrections:
+three baseline passes, one reproduced instrumented defect, no correct-control findings, unchanged fixture
+files/modes and complete configured maps. Real service: 23.645 seconds wall, 13.666 CPU seconds, 78.9 MiB peak,
+with the same verified shared 0.56-CPU child quota. No performance-effectiveness claim is inferred.

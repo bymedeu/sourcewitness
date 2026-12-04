@@ -70,6 +70,9 @@ false positives and root-cause review still need the agent.
 - Per-command output is bounded separately from output artifact sizes. Source copies and logs remain local unless
   you explicitly publish them. Review artifacts for private data before sharing.
 - Existing external agent processes remain outside the command runner's resource boundary.
+- Target integrity compares the snapshot's included file set, contents, modes and recorded link destinations.
+  Excluded directory names (recorded in source_snapshot) and empty-directory metadata are outside that claim.
+  This is a before/after check, not an atomic filesystem snapshot of a concurrently edited tree.
 
 The original frame-stream example demonstrates a multi-file project whose ordinary tests pass but whose
 instrumented tests identify a defect. The sample example is a correct control. These are development fixtures,
