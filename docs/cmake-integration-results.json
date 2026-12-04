@@ -27,6 +27,24 @@
   },
   "source_unchanged": true,
   "correct_control_findings": 0,
+  "build_map": {
+    "status": "complete",
+    "codemodel_version": {
+      "major": 2,
+      "minor": 11
+    },
+    "targets_checked": [
+      "frame_stream",
+      "frame_stream_tests"
+    ],
+    "test_depends_on_library": true,
+    "library_sources": [
+      "src/decoder.cpp",
+      "src/statistics.cpp"
+    ],
+    "instrumented_map": "complete",
+    "correct_control_map": "complete"
+  },
   "enforcement": {
     "backend": "cgroup-v2",
     "quota": "56000 100000",
@@ -54,6 +72,11 @@
       "name": "baseline:configure",
       "status": "completed",
       "kind": "command"
+    },
+    {
+      "name": "baseline:build-map",
+      "status": "completed",
+      "kind": "metadata"
     },
     {
       "name": "baseline:build",
@@ -84,6 +107,11 @@
       "name": "sanitizers:configure",
       "status": "completed",
       "kind": "command"
+    },
+    {
+      "name": "sanitizers:build-map",
+      "status": "completed",
+      "kind": "metadata"
     },
     {
       "name": "sanitizers:build",

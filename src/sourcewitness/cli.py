@@ -60,6 +60,10 @@ def main(argv=None):
     p = sub.add_parser("scan-diff")
     p.add_argument("before", type=Path)
     p.add_argument("after", type=Path)
+    p = sub.add_parser(
+        "build-map", help="read existing CMake File API codemodel replies"
+    )
+    p.add_argument("build", type=Path)
     p = sub.add_parser("report")
     p.add_argument("state", type=Path)
     p.add_argument(
@@ -201,6 +205,12 @@ def main(argv=None):
             )
             print(json.dumps(result, indent=2))
             return 0 if not result["changed"] else 3
+        elif action == "build-map":
+            from .build_map import load_map
+
+            result = load_map(args.build)
+            print(json.dumps(result, indent=2))
+            return 0 if result["status"] == "complete" else 3
         elif action == "report":
             report = json.loads(args.state.read_text(encoding="utf-8"))
             if args.format == "markdown":

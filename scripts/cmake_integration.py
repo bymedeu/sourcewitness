@@ -111,6 +111,23 @@ def main_test(destination):
         good = run_case(root / "examples/sample", work / "good", config, parent)
         assert good["target_unchanged"] and not good["findings"], good
         assert good["test_suites"]["sanitizers"]["counts"]["passed"] == 1
+        build_map = bad["build_maps"]["baseline"]
+        targets = {
+            target["name"]: target
+            for target in build_map["configurations"][0]["targets"]
+        }
+        assert build_map["status"] == "complete"
+        assert targets["frame_stream"]["type"] == "STATIC_LIBRARY"
+        assert (
+            targets["frame_stream"]["id"]
+            in targets["frame_stream_tests"]["build_dependencies"]
+        )
+        assert {source["path"] for source in targets["frame_stream"]["sources"]} == {
+            "src/decoder.cpp",
+            "src/statistics.cpp",
+        }
+        assert good["build_maps"]["baseline"]["status"] == "complete"
+        assert bad["build_maps"]["sanitizers"]["status"] == "complete"
         outcomes = failure_cases(work, config, parent)
         # Export redacted evidence, retaining detailed local artifacts only on request.
         summary = {
@@ -124,6 +141,17 @@ def main_test(destination):
             "repeated_failures": bad["test_suites"]["repeated-failures"]["counts"],
             "source_unchanged": bad["target_unchanged"],
             "correct_control_findings": len(good["findings"]),
+            "build_map": {
+                "status": build_map["status"],
+                "codemodel_version": build_map["provenance"]["version"],
+                "targets_checked": ["frame_stream", "frame_stream_tests"],
+                "test_depends_on_library": True,
+                "library_sources": [
+                    source["path"] for source in targets["frame_stream"]["sources"]
+                ],
+                "instrumented_map": bad["build_maps"]["sanitizers"]["status"],
+                "correct_control_map": good["build_maps"]["baseline"]["status"],
+            },
             "enforcement": bad["resources"],
             "stages": bad["pipeline"]["stages"],
             "tool_versions": bad["tool_versions"],

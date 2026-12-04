@@ -53,6 +53,7 @@ Host-native automatic discovery is not yet verified. Installation refuses an exi
 - Experimental Linux cgroup runner with shared serialization, CPU/memory/pid caps, timeout and descendant cleanup.
 - Deterministic task scheduler tested with simulated workers; no native agent dispatch.
 - Checkpointed CMake build/test/analysis workflow using actual compilation context and an optional instrumented build.
+- Configuration-specific CMake target/source maps with explicit unresolved dependencies; read-only `build-map` command.
 - Original multi-file C++ fixture and correct-control integration experiments.
 
 See [architecture](docs/architecture.md), [usage](docs/usage.md), [compatibility](docs/compatibility.md),

@@ -46,6 +46,7 @@ CMakeLists.txt appear as blockers. A plan is not evidence that any proposed stag
 
 1. Checks the resource boundary and creates a bounded source copy, retaining a file-hash manifest.
 2. Configures a fresh Debug build with Clang and an exported compilation database.
+   Collects configuration-specific target/source/dependency maps through the CMake File API.
 3. Builds with explicit parallelism and runs existing CTest cases serially.
 4. Parses CTest's JUnit artifact, preserving failed, passed, skipped and missing-test outcomes.
 5. Analyzes each translation unit with its actual include paths, definitions, language standard and working directory.
@@ -75,6 +76,7 @@ instrumented tests identify a defect. The sample example is a correct control. T
 not evidence of effectiveness on independently maintained real-world projects.
 
 See cmake-integration-results.json for actual measurements. Broad model/host evaluation is still pending.
+See build-maps.md for map provenance, dependency semantics and read-only parsing of existing replies.
 
 ## Reproduce the installed-CLI integration
 

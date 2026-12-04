@@ -30,6 +30,7 @@ bounded child issues. Completion requires actual verification and publication, n
 | [#30](https://github.com/bymedeu/sourcewitness/issues/30) | Close remaining initial-release acceptance gaps | #13, #16, #27, #28 |
 | [#31](https://github.com/bymedeu/sourcewitness/issues/31) | Keep planning free of target execution (child of #17) | none |
 | [#32](https://github.com/bymedeu/sourcewitness/issues/32) | Activate bounded CI template (child of #30) | workflow publishing scope and delegated runner |
+| [#34](https://github.com/bymedeu/sourcewitness/issues/34) | Extract configuration-specific CMake target maps (child of #14) | #13 |
 
 Current implementation evidence and residual limits are recorded in implementation-log.md. The original
 35-item acceptance ledger remains authoritative for release completion; closing a workstream does not

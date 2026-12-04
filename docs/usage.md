@@ -5,6 +5,7 @@
 
 ```sh
 sourcewitness plan /path/to/target --output /tmp/witness-plan
+sourcewitness build-map /path/to/existing/cmake-build
 sourcewitness audit /path/to/target --config config.toml --output /tmp/witness-audit
 sourcewitness ingest /tmp/witness-audit/audit.json candidates.json
 sourcewitness report /tmp/witness-audit/audit.json --format markdown
@@ -44,5 +45,9 @@ the two reports; targets are never rescanned.
 
 `evaluate experiment.json` scores explicit known/predicted IDs and manually adjudicated matches.
 No GitHub writes, model requests, native subagents, automated fixes, audit-state comparison CLI or resume commands ship yet.
+
+`build-map BUILD` reads existing CMake File API replies without configuring or executing the target.
+The trusted CMake workflow requests and records these maps automatically. See build-maps.md for
+query prerequisites, configuration-specific interpretation, budgets and incomplete symbol/caller analysis.
 
 Relative compilation directories are based on the database parent. When both command forms are present, arguments wins. Windows command strings use the native parser on Windows; use an arguments array for a Windows database on a POSIX host.
