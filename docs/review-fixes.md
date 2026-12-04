@@ -45,6 +45,33 @@ Changed: removed target/user-machine identifiers from current scanner documentat
 Verified: documentation search confirms the removed identifiers are absent from current docs; code/metadata checks pass. Historical commits were not rewritten.
 Limits: historical remote measurements are not independently re-executed by this pass and do not establish complete toolkit acceptance.
 
+## Completion record — 2026-12-04
+
+All seven issues are closed as completed after merge through PR #8:
+https://github.com/bymedeu/sourcewitness/pull/8
+
+Merge commit: `901a4c6ebafeebac8a600df224a9316677a9bbad`.
+Verified code revision: `37ead07db82897ef839cb6b1d5a49759c947af7e`.
+All ten portable CI jobs passed (Linux/Windows/macOS unit/schema/package checks and four POSIX CMake scan checks):
+https://github.com/bymedeu/sourcewitness/actions/runs/47359096501
+
+| Issue | Correction commit | Completion |
+| --- | --- | --- |
+| [#1](https://github.com/bymedeu/sourcewitness/issues/1) | `b8a6022` | Compiler argument ordering/output regression fixed |
+| [#2](https://github.com/bymedeu/sourcewitness/issues/2) | `8e600b1` | Partial traversal and target validation fixed |
+| [#3](https://github.com/bymedeu/sourcewitness/issues/3) | `ac45369` | Preferred argument representation fixed |
+| [#4](https://github.com/bymedeu/sourcewitness/issues/4) | `0beec1a` | Relative compilation directories fixed |
+| [#5](https://github.com/bymedeu/sourcewitness/issues/5) | `d271d10` | Native Windows parsing and explicit foreign-host rejection verified |
+| [#6](https://github.com/bymedeu/sourcewitness/issues/6) | `ae8aea2` | Header/context scan differences fixed |
+| [#7](https://github.com/bymedeu/sourcewitness/issues/7) | `37ead07` | Current documentation anonymized and reconciled |
+
+The corrected scanner suite contains 100 tests. Local Linux validation passes with one native Windows test
+appropriately skipped; Windows CI executes the native parser tests. Six separate source-only review probes
+also pass locally; foreign Windows command strings now fail explicitly on POSIX rather than being corrupted.
+The original external target measurements were not independently rerun.
+
 ## Remaining toolkit upgrades
 
 Native host/model evaluation, broader compiler-option support, full execution isolation, resource-pressure handling, held-out evaluation and the overall v0.1.0 acceptance criteria remain unfinished. These corrections do not certify target correctness.
+
+Further compatibility work includes explicit command-dialect selection for Windows/MSYS producer differences and unified alias lookup for standalone tool-command helpers. The source-only scanner fixes do not validate or publish separate in-progress CMake execution work.
