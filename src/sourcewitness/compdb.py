@@ -1,6 +1,7 @@
 """Strict read-only compile-database support; never executes anything."""
 
 import json
+import ntpath
 import os
 import shlex
 from pathlib import Path
@@ -126,7 +127,13 @@ def load(path: Path) -> dict:
             raise ValueError(
                 f"compile database entry {index} records no compile arguments"
             )
+        # Relative working directories are relative to the database, not cwd.
+        if not os.path.isabs(directory) and not ntpath.isabs(directory):
+            directory = os.path.normpath(
+                os.path.join(str(path.absolute().parent), directory)
+            )
         record = dict(entry)
+        record["directory"] = directory
         record["arguments"] = list(argv)
         key = _resolved_key(directory, file)
         if key in entries:

@@ -123,6 +123,28 @@ class CompDbTests(unittest.TestCase):
                 command_for(database, source), ["clang++", "-c", "../src/a.cpp"]
             )
 
+    def test_relative_working_directory_uses_database_parent(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            (root / "source").mkdir()
+            source = root / "source/a.cpp"
+            source.write_text("int a();")
+            database = write(
+                root,
+                [
+                    {
+                        "directory": "source",
+                        "file": "a.cpp",
+                        "arguments": ["clang++", "-c", "a.cpp"],
+                    }
+                ],
+            )
+            self.assertEqual(command_for(database, source), ["clang++", "-c", "a.cpp"])
+            self.assertEqual(
+                next(iter(database["entries"].values()))["directory"],
+                str(root / "source"),
+            )
+
     def test_duplicate_entries_recorded(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()

@@ -21,6 +21,12 @@ Changed: accept command objects containing both representations and prefer the v
 Verified: regression with conflicting command/arguments definitions selects the arguments array; the independent both-fields probe passes.
 Limits: command-string dialect handling is tracked separately in issue #5.
 
+## Issue #4 — database-relative working directories
+
+Changed: relative working directories are normalized against the directory containing the compilation database before lookup, include estimation or rating. Native absolute paths remain unchanged.
+Verified: source lookup from an unrelated process directory and the independent source-rating probe pass.
+Limits: a database from another operating system still needs an explicit path-mapping policy; no foreign filesystem mapping is inferred.
+
 ## Remaining toolkit upgrades
 
 Native host/model evaluation, broader compiler-option support, full execution isolation, resource-pressure handling, held-out evaluation and the overall v0.1.0 acceptance criteria remain unfinished. These corrections do not certify target correctness.
