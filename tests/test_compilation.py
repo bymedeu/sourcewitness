@@ -143,6 +143,89 @@ class CompilationTests(unittest.TestCase):
 
 
 class WorkspaceTests(unittest.TestCase):
+    def test_file_additions_and_removals_invalidate_snapshot(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "target"
+            source.mkdir()
+            (source / "a.cpp").write_text("int a();")
+            manifest = snapshot(source, root / "copy", 1024)
+            (source / "b.cpp").write_text("int b();")
+            self.assertFalse(unchanged(source, manifest))
+            (source / "b.cpp").unlink()
+            self.assertTrue(unchanged(source, manifest))
+            (source / "a.cpp").unlink()
+            self.assertFalse(unchanged(source, manifest))
+
+    def test_same_content_link_retargeting_invalidates_snapshot(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "target"
+            source.mkdir()
+            for name in ("a.cpp", "b.cpp"):
+                (source / name).write_text("identical")
+            link = source / "selected.cpp"
+            try:
+                link.symlink_to("a.cpp")
+            except OSError as exc:
+                self.skipTest(f"symlink creation unavailable: {exc}")
+            manifest = snapshot(source, root / "copy", 1024)
+            self.assertTrue(unchanged(source, manifest))
+            link.unlink()
+            link.symlink_to("b.cpp")
+            self.assertFalse(unchanged(source, manifest))
+
+    def test_size_change_is_detected_before_rehashing(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "target"
+            source.mkdir()
+            (source / "a.cpp").write_text("old")
+            manifest = snapshot(source, root / "copy", 1024)
+            (source / "a.cpp").write_text("larger replacement")
+            with patch("sourcewitness.workspace.digest") as digest:
+                self.assertFalse(unchanged(source, manifest))
+            digest.assert_not_called()
+
+    def test_new_directory_link_is_not_treated_as_unchanged(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "target"
+            (source / "subdir").mkdir(parents=True)
+            manifest = snapshot(source, root / "copy", 1024)
+            try:
+                (source / "alias").symlink_to("subdir", target_is_directory=True)
+            except OSError as exc:
+                self.skipTest(f"symlink creation unavailable: {exc}")
+            self.assertFalse(unchanged(source, manifest))
+
+    def test_integrity_scope_excludes_documented_directories(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "target"
+            source.mkdir()
+            (source / "a.cpp").write_text("original")
+            manifest = snapshot(source, root / "copy", 1024)
+            (source / "build").mkdir()
+            (source / "build/generated.cpp").write_text("excluded")
+            self.assertTrue(unchanged(source, manifest))
+
+    def test_integrity_traversal_failure_is_not_unchanged(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "target"
+            source.mkdir()
+            manifest = snapshot(source, root / "copy", 1024)
+            with patch(
+                "sourcewitness.workspace.os.walk",
+                side_effect=PermissionError("unreadable"),
+            ):
+                self.assertFalse(unchanged(source, manifest))
+
     def test_copy_and_integrity(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
