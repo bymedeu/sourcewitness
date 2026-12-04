@@ -77,6 +77,49 @@ class CompilationTests(unittest.TestCase):
             self.assertEqual(analysis_command(units[0])[0], "clang")
             self.assertEqual(context_flags(units[0]), ["-DTEST=1"])
 
+    def test_shared_loader_resolves_relative_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            (root / "source").mkdir()
+            (root / "source/a.cpp").write_text("int a();")
+            path = root / "compile_commands.json"
+            path.write_text(
+                json.dumps(
+                    [
+                        {
+                            "directory": "source",
+                            "file": "a.cpp",
+                            "arguments": ["clang++", "-c", "a.cpp"],
+                            "command": "unused representation",
+                        }
+                    ]
+                )
+            )
+            unit = load_database(path, root)[0]
+            self.assertEqual(unit.directory, root / "source")
+            self.assertEqual(unit.source, root / "source/a.cpp")
+
+    def test_execution_refuses_ambiguous_configurations(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            (root / "a.cpp").write_text("int a();")
+            entry = {
+                "directory": str(root),
+                "file": "a.cpp",
+                "arguments": ["clang++", "-c", "a.cpp"],
+            }
+            path = root / "compile_commands.json"
+            path.write_text(
+                json.dumps(
+                    [
+                        entry,
+                        dict(entry, arguments=["clang++", "-DOTHER=1", "-c", "a.cpp"]),
+                    ]
+                )
+            )
+            with self.assertRaisesRegex(ValueError, "configuration selection"):
+                load_database(path, root)
+
     def test_database_rejects_external_source(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()

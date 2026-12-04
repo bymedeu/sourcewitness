@@ -21,3 +21,11 @@ Changed: copies retain file metadata including executable modes; traversal error
 reported by the pipeline as blocked. Manifests include modes and source integrity checks detect mode changes.
 Validation: executable-mode and traversal-error regressions added; full local suite and formatting/lint pass.
 Remaining: directory-link policy and transactionally consistent snapshots of changing source trees remain future work.
+
+## Shared compilation loading — issue #11
+
+Changed: the CMake workflow now uses compdb.load for format, dialect, representation preference and relative
+directory handling. Execution-specific path containment, source existence, NUL checks and option validation remain separate.
+Validation: relative-directory/both-representation and ambiguous-configuration regressions pass with the full suite.
+Remaining: multiple commands per source require explicit future configuration selection (#15); execution currently
+reports this limitation rather than silently selecting a different build configuration.
