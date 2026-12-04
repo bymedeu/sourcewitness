@@ -3,6 +3,7 @@
 import hashlib
 import os
 import shutil
+import stat
 from pathlib import Path
 
 EXCLUDED = {".git", ".venv", "__pycache__", "build", "node_modules"}
@@ -16,13 +17,19 @@ def digest(path: Path) -> str:
     return value.hexdigest()
 
 
+def _traversal_failure(error):
+    raise error
+
+
 def snapshot(source: Path, destination: Path, byte_limit: int, file_limit=10000):
     source = source.resolve(strict=True)
     if destination.exists() or destination.resolve().is_relative_to(source):
         raise ValueError("snapshot must be a new directory outside the target")
     manifest, size = [], 0
     destination.mkdir(parents=True)
-    for base, directories, files in os.walk(source, followlinks=False):
+    for base, directories, files in os.walk(
+        source, followlinks=False, onerror=_traversal_failure
+    ):
         directories[:] = sorted(d for d in directories if d not in EXCLUDED)
         for name in directories:
             if Path(base, name).is_symlink():
@@ -40,11 +47,16 @@ def snapshot(source: Path, destination: Path, byte_limit: int, file_limit=10000)
             relative = path.relative_to(source)
             copied = destination / relative
             copied.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(resolved, copied)
+            shutil.copy2(resolved, copied)
             original_hash = digest(resolved)
-            if original_hash != digest(copied):
+            mode = stat.S_IMODE(resolved.stat().st_mode)
+            if original_hash != digest(copied) or mode != stat.S_IMODE(
+                copied.stat().st_mode
+            ):
                 raise ValueError("source changed while snapshotting")
-            manifest.append({"path": relative.as_posix(), "sha256": original_hash})
+            manifest.append(
+                {"path": relative.as_posix(), "sha256": original_hash, "mode": mode}
+            )
     return {
         "files": manifest,
         "bytes": size,
@@ -56,6 +68,10 @@ def unchanged(source: Path, manifest: dict) -> bool:
     try:
         return all(
             digest(source / item["path"]) == item["sha256"]
+            and (
+                "mode" not in item
+                or stat.S_IMODE((source / item["path"]).stat().st_mode) == item["mode"]
+            )
             for item in manifest["files"]
         )
     except OSError:

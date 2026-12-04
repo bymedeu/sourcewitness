@@ -14,3 +14,10 @@ Ruff lint/format and 46 skill entrypoint checks passed. These checks do not repl
 
 Required before completion: snapshot metadata/traversal correction (#10), shared database loading (#11),
 precise stage outcomes (#12), and post-integration verification (#13).
+
+## Snapshot correction — issue #10
+
+Changed: copies retain file metadata including executable modes; traversal errors stop the snapshot and are
+reported by the pipeline as blocked. Manifests include modes and source integrity checks detect mode changes.
+Validation: executable-mode and traversal-error regressions added; full local suite and formatting/lint pass.
+Remaining: directory-link policy and transactionally consistent snapshots of changing source trees remain future work.

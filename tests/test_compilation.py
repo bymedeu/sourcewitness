@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -110,6 +111,40 @@ class WorkspaceTests(unittest.TestCase):
             self.assertTrue(unchanged(source, manifest))
             (source / "a.cpp").write_text("changed")
             self.assertFalse(unchanged(source, manifest))
+
+    @unittest.skipUnless(os.name == "posix", "POSIX executable permissions")
+    def test_snapshot_preserves_executable_mode_and_detects_mode_change(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "source"
+            source.mkdir()
+            script = source / "check.sh"
+            script.write_text("#!/bin/sh\nexit 0\n")
+            script.chmod(0o755)
+            manifest = snapshot(source, root / "copy", 1024)
+            self.assertEqual((root / "copy/check.sh").stat().st_mode & 0o777, 0o755)
+            script.chmod(0o644)
+            self.assertFalse(unchanged(source, manifest))
+
+    def test_snapshot_stops_on_traversal_failure(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "source"
+            source.mkdir()
+
+            def failed_walk(directory, **kwargs):
+                kwargs["onerror"](
+                    PermissionError(13, "denied", str(source / "blocked"))
+                )
+                return iter(())
+
+            with (
+                patch("sourcewitness.workspace.os.walk", side_effect=failed_walk),
+                self.assertRaises(PermissionError),
+            ):
+                snapshot(source, root / "copy", 1024)
 
     def test_snapshot_budget_and_external_link(self):
         with tempfile.TemporaryDirectory() as temp:
