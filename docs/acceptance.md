@@ -5,7 +5,7 @@ Scanner v1 acceptance criteria and executed evidence are recorded in scanner-v1.
 
 | # | Requirement | Outcome | Evidence / limitation |
 |---|---|---|---|
-| 1 | Clean installation | pass | Fresh virtual environment, wheel install and CLI invocation. |
+| 1 | Clean installation | pass | Fresh virtual environment, offline wheel install and documented CLI commands; installation-results.json. |
 | 2 | Skill metadata | pass | 46 records validated, including actual PyYAML parsing. |
 | 3 | Skill modes/depths | partial | Distinct procedures and task graphs; behavioral effectiveness untested. |
 | 4 | Deep default | pass | Configuration and skill defaults; unit test. |
@@ -29,7 +29,7 @@ Scanner v1 acceptance criteria and executed evidence are recorded in scanner-v1.
 | 22 | Unsupported enforcement | partial | Fake delegation rejection tested; Windows/macOS actual tests pending. |
 | 23 | Memory/concurrency | partial | Real memory.max/OOM event evidence and competing-session serialization passed; dynamic pressure/admission remains simulated. |
 | 24 | Normalize/deduplicate | pass | Unit tests including verification promotion. |
-| 25 | JSON/SARIF schemas | partial | Finding/config schemas validated; official SARIF validation pending. |
+| 25 | JSON/SARIF schemas | partial | Config/finding/scan/build-map schemas validate; four SARIF samples pass a pinned official OASIS schema (sarif-validation-results.json). Complete audit-state schema remains unfinished. |
 | 26 | Issue dry-run | pass | Preview bodies and stable fingerprints unit-tested; publication not implemented. |
 | 27 | Evaluation scoring | pass | Known IDs and explicit adjudication scoring tests. |
 | 28 | Missing host fallback | partial | Manual packaged instructions; no actual generic-host run. |

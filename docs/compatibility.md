@@ -45,3 +45,11 @@ CMake File API codemodel 2.11 maps were genuinely collected from CMake 4.4.4 on 
 CLI for both configurations of the original multi-file fixture and the correct control. Native Windows/macOS
 parsing is not established by this Linux run; multi-configuration, generated-source and abstract-target scenarios
 have unit evidence only. See build-maps.md for the precise scope and remaining symbol-analysis limitations.
+
+## Latest portable evidence
+
+At code revision 281b966076b911ba7cdea3a4bc0869f8deace26f, all six Python/OS unit jobs and four POSIX
+CMake scan jobs passed. This includes native-platform build-map parser fixture tests; it does not mean the
+trusted CMake campaign ran on Windows/macOS. See ci-results.json for the actual run. Installation-results.json
+records a separate clean offline Linux wheel installation and CLI smoke checks. No native host/model run follows
+from these deterministic checks. The recorded schema and resource experiments have their own distinct scope.

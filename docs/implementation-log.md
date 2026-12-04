@@ -130,3 +130,22 @@ The final fresh installed-wheel CMake integration also passed after both resourc
 three baseline passes, one reproduced instrumented defect, no correct-control findings, unchanged fixture
 files/modes and complete configured maps. Real service: 23.645 seconds wall, 13.666 CPU seconds, 78.9 MiB peak,
 with the same verified shared 0.56-CPU child quota. No performance-effectiveness claim is inferred.
+
+## Publication and evidence synchronization — issue #30 remains open
+
+Merged after successful push and PR matrices: PR #33 (dbd42dc), #35 (57f83f4), #37 (dbd7801) and
+#39 (87648ff). Completed issues #9–#13/#31/#34/#36/#38 are closed. Final code revision tested by CI:
+281b966076b911ba7cdea3a4bc0869f8deace26f; all six portable unit jobs and four POSIX scan jobs passed.
+docs/ci-results.json records the actual run. The 150-case local suite, lint/format, all shipped schemas,
+46 skill entrypoints and separate actual YAML parsing passed.
+
+Documentation now includes dedicated installation and tool-evidence guides, updated architecture/changelog
+and a reconciled machine-readable tool inventory. A new offline virtual-environment install passed version,
+doctor, capabilities, skill listing/install, source-only audit and nonexecuting CMake plan commands;
+installation-results.json records the wheel hash and exact code revision. Four shipped/current/real-run
+SARIF samples passed jsonschema validation against a pinned official OASIS schema; its URL/hash and results
+are recorded in sarif-validation-results.json. The external schema is not bundled or fetched by ordinary CI.
+
+Still open: #14–#30 and #32. In particular no native host/model effectiveness, full state schema, held-out
+evaluation, unrestricted compiler-context support or complete resource/isolation supervisor is implied.
+The development preview remains incomplete; no production v1.0 or completed initial-release claim is made.

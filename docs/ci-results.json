@@ -1,15 +1,10 @@
 {
-  "code_revision": "0345ef257f583e228d52c9888b31964011f9c191",
-  "run": "https://github.com/bymedeu/sourcewitness/actions/runs/47123021725",
+  "code_revision": "281b966076b911ba7cdea3a4bc0869f8deace26f",
+  "run": "https://github.com/bymedeu/sourcewitness/actions/runs/47367057965",
   "conclusion": "success",
   "environments": [
     {
-      "os": "ubuntu-latest",
-      "python": "3.11",
-      "result": "success"
-    },
-    {
-      "os": "ubuntu-latest",
+      "os": "macos-latest",
       "python": "3.14",
       "result": "success"
     },
@@ -20,12 +15,39 @@
     },
     {
       "os": "windows-latest",
+      "python": "3.14",
+      "result": "success"
+    },
+    {
+      "os": "ubuntu-latest",
       "python": "3.14",
       "result": "success"
     },
     {
       "os": "macos-latest",
       "python": "3.11",
+      "result": "success"
+    },
+    {
+      "os": "ubuntu-latest",
+      "python": "3.11",
+      "result": "success"
+    }
+  ],
+  "scan_environments": [
+    {
+      "os": "ubuntu-latest",
+      "python": "3.11",
+      "result": "success"
+    },
+    {
+      "os": "macos-latest",
+      "python": "3.11",
+      "result": "success"
+    },
+    {
+      "os": "ubuntu-latest",
+      "python": "3.14",
       "result": "success"
     },
     {
@@ -35,9 +57,9 @@
     }
   ],
   "checks": [
-    "91 unit tests including the scanner suite",
+    "150 unit cases, with platform-dependent skips",
     "skill metadata and references",
-    "configuration/finding/scan schemas",
+    "configuration/finding/scan/build-map schemas",
     "Ruff lint and format",
     "CLI version and skill list",
     "wheel packaging",
@@ -46,7 +68,8 @@
   "does_not_test": [
     "native agent discovery",
     "model effectiveness",
-    "Windows/macOS resource enforcement",
-    "hostile target isolation"
+    "OS cgroup enforcement (separate real local evidence)",
+    "complete hostile target isolation",
+    "official OASIS SARIF schema (separate local validation record)"
   ]
 }

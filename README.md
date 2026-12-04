@@ -58,6 +58,8 @@ Host-native automatic discovery is not yet verified. Installation refuses an exi
 
 See [architecture](docs/architecture.md), [usage](docs/usage.md), [compatibility](docs/compatibility.md),
 [resource controls](docs/resources.md), [CMake workflow](docs/cmake-workflow.md), [acceptance ledger](docs/acceptance.md), and [development report](docs/development-report.md).
+Detailed [installation](docs/installation.md), [tool evidence](docs/tool-matrix.md),
+[issue roadmap](docs/roadmap.md) and [implementation log](docs/implementation-log.md) are kept separately.
 
 ## Important limits
 

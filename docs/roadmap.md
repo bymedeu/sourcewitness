@@ -37,3 +37,6 @@ bounded child issues. Completion requires actual verification and publication, n
 Current implementation evidence and residual limits are recorded in implementation-log.md. The original
 35-item acceptance ledger remains authoritative for release completion; closing a workstream does not
 turn a partial audit or untested compatibility claim into a complete result.
+
+Completed and verified in this pass: #9–#13, #31, #34, #36 and #38. The last three are bounded child changes;
+their parent epics remain open. Workstreams #14–#30 and blocked CI activation #32 are still unfinished.

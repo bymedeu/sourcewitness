@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "installation": "new virtual environment, offline wheel with --no-index --no-deps",
+  "python": "3.14.7",
+  "platform": "Linux",
+  "code_revision": "281b966076b911ba7cdea3a4bc0869f8deace26f",
+  "wheel_sha256": "f2eb2314612582234acc96ec161936e9c537581fac7965e507efdd821d8f1710",
+  "commands": {
+    "--version": {
+      "exit_code": 0,
+      "version": "0.1.0.dev1"
+    },
+    "doctor": {
+      "exit_code": 0
+    },
+    "list-skills": {
+      "exit_code": 0,
+      "skills": 46
+    },
+    "capabilities": {
+      "exit_code": 0
+    },
+    "audit": {
+      "exit_code": 3
+    },
+    "plan": {
+      "exit_code": 3
+    },
+    "install-skills": {
+      "exit_code": 0,
+      "entrypoints": 46
+    }
+  },
+  "host_model_execution": "not performed"
+}

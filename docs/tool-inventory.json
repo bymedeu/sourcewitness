@@ -20,7 +20,7 @@
   {
     "name": "cppcheck",
     "bundled": false,
-    "integration_status": "command-builder; no real execution",
+    "integration_status": "CLI command-builder/parser tests; genuine CLI campaign execution not recorded",
     "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
   },
   {
@@ -62,7 +62,7 @@
   {
     "name": "UBSan",
     "bundled": false,
-    "integration_status": "catalogued; not integrated",
+    "integration_status": "combined ASan/UBSan CMake build/tests executed; separate UBSan-only defect detection not yet exercised",
     "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
   },
   {
@@ -104,7 +104,7 @@
   {
     "name": "CTest",
     "bundled": false,
-    "integration_status": "real original-fixture experiment",
+    "integration_status": "installed-CLI baseline/instrumented/failure suites genuinely exercised with CTest 4.4.4",
     "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
   },
   {
@@ -218,7 +218,7 @@
   {
     "name": "CMake",
     "bundled": false,
-    "integration_status": "real original-fixture experiment",
+    "integration_status": "installed-CLI copied-source workflow and codemodel 2.11 maps genuinely exercised with CMake 4.4.4",
     "license_redistribution_review": "not applicable to this distribution; external binary not bundled"
   },
   {

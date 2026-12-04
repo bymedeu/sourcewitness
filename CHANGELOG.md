@@ -7,7 +7,19 @@ compilation-context static analysis and an optional second instrumented build wi
 Source integrity is checked and reports are checkpointed after stages. Resource policies are now verified
 while holding the shared execution lease; queue waits are bounded. Output-log limits and artifact limits are separate.
 
-## 0.1.0.dev0 — unreleased development preview
+Issue-driven corrections and additions:
+
+- #9–#13: preserve executable modes, share compilation-database parsing, distinguish blocked/partial work
+  from observed test failures, and verify the installed CMake workflow on original defect/control fixtures.
+- #31: planning records proposed work without executing analyzers, CMake or tests.
+- #34: configuration-specific CMake target/source maps with provenance, unresolved references and bounded parsing.
+- #36: kernel memory-event evidence and correct OOM classification; real competing-client/inheritance verification.
+- #38: integrity checks include additions/removals and link destinations; size changes are rejected before hashing.
+
+All remaining work is tracked in docs/roadmap.md. The optional delegated-runner CI template is inactive
+because the publishing credential lacks workflow scope (#32). The initial release acceptance remains incomplete.
+
+## 0.1.0.dev0 — development preview
 
 Portable C++ skills, deterministic inventory/planning, candidate evidence ingestion, reports, diagnostic
 builders/parsing, simulated DAG scheduling and an experimental Linux cgroup runner. Real Clang analyzer,
