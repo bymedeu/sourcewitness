@@ -33,6 +33,12 @@ Changed: native Windows command strings use CommandLineToArgvW with explicit own
 Verified: the portable dialect/rejection regression passes locally; native quoting/backslash round trips are exercised by Windows CI, not claimed from this Linux host.
 Limits: cross-platform database replay still needs explicit path mapping; unmatched quoting is rejected, and command strings are parsed but never executed by the loader.
 
+## Issue #6 — scan comparisons
+
+Changed: comparisons expose header-estimate, coverage and database-selection changes. Scans persist a deterministic fingerprint of retained compilation contexts, so external database flag changes are visible even when the source snapshot and file-level rating do not change. Volatile scan duration is ignored.
+Verified: source-only regressions change an external include path, then a compile definition; both differences are detected, while duration-only changes remain unchanged.
+Limits: fingerprints cover the retained database entries, not semantic equivalence of differently spelled compiler options or discarded build configurations.
+
 ## Remaining toolkit upgrades
 
 Native host/model evaluation, broader compiler-option support, full execution isolation, resource-pressure handling, held-out evaluation and the overall v0.1.0 acceptance criteria remain unfinished. These corrections do not certify target correctness.

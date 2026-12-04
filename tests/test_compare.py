@@ -390,6 +390,41 @@ class ScanDiffTests(unittest.TestCase):
             reverse["rating"]["resolved_uncompiled_translation_units"], ["y.cc"]
         )
 
+    def test_header_and_context_changes_are_detected(self):
+        import json
+        import tempfile
+
+        from sourcewitness.scan import create as scan
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "target"
+            (root / "src").mkdir(parents=True)
+            (root / "include").mkdir()
+            (root / "src/a.cpp").write_text("int a();")
+            (root / "include/a.hpp").write_text("int a();")
+            db = Path(temp) / "commands.json"
+            entry = {
+                "directory": str(root),
+                "file": "src/a.cpp",
+                "arguments": ["clang++", "-c", "src/a.cpp"],
+            }
+            db.write_text(json.dumps([entry]))
+            before = scan(root, [db])
+            entry["arguments"].insert(1, "-Iinclude")
+            db.write_text(json.dumps([entry]))
+            after = scan(root, [db])
+            result = scan_diff(before, after)
+            self.assertTrue(result["changed"])
+            self.assertIsNotNone(result["rating"]["header_coverage_change"])
+            self.assertIsNotNone(result["compile_databases_change"])
+            entry["arguments"].insert(1, "-DLEVEL=2")
+            db.write_text(json.dumps([entry]))
+            third = scan(root, [db])
+            self.assertTrue(scan_diff(after, third)["changed"])
+            self.assertEqual(
+                scan_diff(third, dict(third, wall_seconds=999))["changed"], False
+            )
+
     def test_malformed_scan_reports_rejected(self):
         good = scan_report(["a.cc"])
         for bad in [

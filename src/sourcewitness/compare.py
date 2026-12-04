@@ -232,6 +232,15 @@ def scan_diff(before: dict, after: dict) -> dict:
         _rating_paths(before_rating, "uncompiled_translation_units")
         - _rating_paths(after_rating, "uncompiled_translation_units")
     )
+    header_change = _change(
+        before_rating.get("header_coverage"), after_rating.get("header_coverage")
+    )
+    coverage_change = _change(
+        before_rating.get("coverage"), after_rating.get("coverage")
+    )
+    database_change = _change(
+        before_report.get("compile_databases"), after_report.get("compile_databases")
+    )
     changed = bool(
         added
         or removed
@@ -242,6 +251,9 @@ def scan_diff(before: dict, after: dict) -> dict:
         or before_report["target"] != after_report["target"]
         or before_report["status"] != after_report["status"]
         or before_rating.get("rating") != after_rating.get("rating")
+        or header_change
+        or coverage_change
+        or database_change
     )
     return {
         "target": {
@@ -255,11 +267,14 @@ def scan_diff(before: dict, after: dict) -> dict:
         "rating": {
             "before": before_rating.get("rating"),
             "after": after_rating.get("rating"),
+            "header_coverage_change": header_change,
+            "coverage_change": coverage_change,
             "newly_missing_from_scan": newly_missing,
             "resolved_missing_from_scan": resolved_missing,
             "newly_uncompiled_translation_units": newly_uncompiled,
             "resolved_uncompiled_translation_units": resolved_uncompiled,
         },
+        "compile_databases_change": database_change,
         "changed": changed,
         "summary": {
             "files_added": len(added),

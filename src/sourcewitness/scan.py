@@ -1,5 +1,6 @@
 """Deterministic source scans: bounded inventory plus compile-database rating."""
 
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -45,9 +46,17 @@ def create(root: Path, databases=None, limit: int = 10000) -> dict:
     requested = list(databases) if databases else []
     detected = inventory["compile_databases"]
     database, used = None, []
+    context_fingerprint = None
     if requested or detected:
         merged, used = _merged_database(root, requested, inventory)
         database = rate(inventory, merged, root)
+        context = {
+            key: {field: entry[field] for field in ("directory", "file", "arguments")}
+            for key, entry in merged["entries"].items()
+        }
+        context_fingerprint = hashlib.sha256(
+            json.dumps(context, sort_keys=True).encode("utf-8")
+        ).hexdigest()
     else:
         limitations.append(
             "No compile database was found or provided; coverage is unrated."
@@ -71,6 +80,7 @@ def create(root: Path, databases=None, limit: int = 10000) -> dict:
         "repository": inventory,
         "compile_databases": {
             "detected": detected,
+            "context_fingerprint": context_fingerprint,
             "rated": [_recorded_path(path, root) for path in used],
         },
         "rating": database,
