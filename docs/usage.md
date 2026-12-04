@@ -33,14 +33,16 @@ and do. Uncompiled translation units are grouped by top-level directory next to 
 database covers, and header reachability is approximated from the include paths recorded in the commands.
 Explicit `--compile-db` overrides detection; a scan without any database completes unrated. Recorded paths are
 canonicalized through symlinks, case and Windows 8.3 short names. `--limit` must be positive; exit 0 is a
-complete scan, 3 a limit-truncated partial scan, 2 invalid input (including non-positive limits). Scan outputs
+complete scan, 3 a partial scan (inventory limit or filesystem errors), 2 invalid input (including non-positive limits). Scan outputs
 must be outside the target, and the rating never claims semantic review. `scan.json` conforms to
 `schemas/scan-v1.schema.json`.
 
 `sourcewitness scan-diff BEFORE AFTER` compares two persisted scan reports: files added and removed, target
 revision and snapshot changes, status and rating transitions, and newly missing or newly resolved uncompiled
-translation units. Exit 0 means no differences, 3 differences, 2 invalid input. The diff is pure data over
+translation units, header/coverage changes and database context/selection changes. Exit 0 means no differences, 3 differences, 2 invalid input. The diff is pure data over
 the two reports; targets are never rescanned.
 
 `evaluate experiment.json` scores explicit known/predicted IDs and manually adjudicated matches.
 No GitHub writes, model requests, native subagents, automated fixes, audit-state comparison CLI or resume commands ship yet.
+
+Relative compilation directories are based on the database parent. When both command forms are present, arguments wins. Windows command strings use the native parser on Windows; use an arguments array for a Windows database on a POSIX host.

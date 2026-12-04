@@ -39,6 +39,12 @@ Changed: comparisons expose header-estimate, coverage and database-selection cha
 Verified: source-only regressions change an external include path, then a compile definition; both differences are detected, while duration-only changes remain unchanged.
 Limits: fingerprints cover the retained database entries, not semantic equivalence of differently spelled compiler options or discarded build configurations.
 
+## Issue #7 — documentation cleanup
+
+Changed: removed target/user-machine identifiers from current scanner documentation, corrected obsolete exclusions of header estimates and scan-diff, and separated historical externally reported measurements from current reproducible fixture checks. Unsupported timing-cause attribution was removed. Usage and schema documentation describe the new failure/context behavior.
+Verified: documentation search confirms the removed identifiers are absent from current docs; code/metadata checks pass. Historical commits were not rewritten.
+Limits: historical remote measurements are not independently re-executed by this pass and do not establish complete toolkit acceptance.
+
 ## Remaining toolkit upgrades
 
 Native host/model evaluation, broader compiler-option support, full execution isolation, resource-pressure handling, held-out evaluation and the overall v0.1.0 acceptance criteria remain unfinished. These corrections do not certify target correctness.

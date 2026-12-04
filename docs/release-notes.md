@@ -12,7 +12,7 @@ compile databases, and emits a coverage rating that canonicalizes Windows 8.3 sh
 database files under excluded trees separately from the rating, groups uncompiled translation units by directory,
 approximates header reachability from recorded include paths, adds `scan-diff`, writes reports as UTF-8 on every
 platform, and scans a real CMake-generated compile database in portable CI on Linux and macOS. Executed against
-a real large C++ checkout (github.com/esa/stng): 3,641 files, two merged databases, rating 100/100 under v1.1
+a real large C++ checkout (an external C++ checkout): 3,641 files, two merged databases, rating 100/100 under v1.1
 semantics (three Qt-generated files in an excluded tree reported separately), header reachability 268/271, warm
 scans 1.65-1.68 s. Acceptance record: docs/scanner-v1.md.
 

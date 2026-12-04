@@ -232,6 +232,13 @@
           "items": {
             "type": "string"
           }
+        },
+        "context_fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
         }
       }
     },

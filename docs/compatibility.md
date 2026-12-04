@@ -29,15 +29,7 @@ CMake/CTest: sample project supplied; build execution is recorded separately whe
 Mull, FuzzTest, Google Benchmark, coverage, CodeQL, Semgrep, Valgrind, perf, CBMC and KLEE: no working
 integrated adapter claim. Installed executable detection must not be interpreted as support.
 
-Scanner v1: executed against a real large C++ checkout of github.com/esa/stng on Windows Python 3.14:
-3,641 inventoried files, two merged compile databases (677 entries), Windows 8.3 short-path
-canonicalization exercised against long-path scans, warm scans 1.65-1.68 s (cold-cache runs up to
-72.9 s on this host). After v1.1 rating semantics, the real target rates 100/100: the three Qt-generated
-files inside an excluded build tree are reported in missing_in_excluded_trees instead of counting
-against the rating, nine uncompiled translation units group as benchmarks 8 and tests 1, and header
-reachability approximation covers 268 of 271 headers (the unreachable three are the unconfigured
-benchmark support headers). The full unit suite including the scanner tests and scan-report schema
-validation passed on Linux, Windows and macOS CI (Python 3.11 and 3.14), and a CI scan job configures
-examples/compile-db-sample with a real CMake on Linux and macOS and asserts the produced report.
-A scan of the esa/stng target itself was still executed on Windows only, since that checkout exists
-there. Details and acceptance: docs/scanner-v1.md.
+Source-only scanner: a historical ten-job CI run validated portable tests on Linux, Windows and macOS and
+configured the original compile-db-sample fixture on Linux/macOS. External large-project measurements were
+reported by earlier sessions and have not been independently rerun in the correction pass. Current native
+Windows parsing requires the corresponding Windows CI test. See docs/scanner-v1.md and docs/review-fixes.md.
