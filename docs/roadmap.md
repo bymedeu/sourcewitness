@@ -29,6 +29,7 @@ bounded child issues. Completion requires actual verification and publication, n
 | [#29](https://github.com/bymedeu/sourcewitness/issues/29) | Evaluate and strengthen all portable specialist skills | #17, #28 |
 | [#30](https://github.com/bymedeu/sourcewitness/issues/30) | Close remaining initial-release acceptance gaps | #13, #16, #27, #28 |
 | [#31](https://github.com/bymedeu/sourcewitness/issues/31) | Keep planning free of target execution (child of #17) | none |
+| [#32](https://github.com/bymedeu/sourcewitness/issues/32) | Activate bounded CI template (child of #30) | workflow publishing scope and delegated runner |
 
 Current implementation evidence and residual limits are recorded in implementation-log.md. The original
 35-item acceptance ledger remains authoritative for release completion; closing a workstream does not

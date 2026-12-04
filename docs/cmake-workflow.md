@@ -100,10 +100,11 @@ explicitly trusted. The runner verifies baseline and instrumented outcomes, corr
 executable file modes, failed configure/build, missing tools and no tests. It invokes the installed
 console command rather than importing source modules. The JSON summary excludes raw source and local paths.
 
-The manually dispatched Bounded installed CMake integration workflow requires a self-hosted runner
-labelled sourcewitness-cgroups with the above prerequisites. It has not been executed on GitHub yet;
-the committed evidence is from the actual local delegated-service run. Ordinary portable CI does not
-claim to validate operating-system enforcement.
+The inactive template docs/ci/cmake-integration.yml.example defines a manually dispatched workflow for
+a self-hosted runner labelled sourcewitness-cgroups with the above prerequisites. It has not been enabled
+or executed on GitHub: the publishing credential lacks workflow scope (#32). Once authorized publishing
+is available, install it under .github/workflows/cmake-integration.yml. The committed evidence is from
+the actual local delegated-service run. Ordinary portable CI does not claim to validate OS enforcement.
 
 ## Outcome semantics
 

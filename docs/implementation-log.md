@@ -57,7 +57,7 @@ Validation: fresh wheel installation and the real Linux systemd/cgroups v2 run p
 passed; the instrumented build reproduced one defect, its rerun failed consistently, and the correct control
 produced zero findings. Source contents and permissions remained unchanged. The shared child quota was
 56000/100000 CPU time with verified memory.max readback. Full suite: 124 tests, one Windows-only skip.
-Remaining: the optional GitHub workflow has not run; other platforms, arbitrary CMake configurations,
+Remaining: the optional GitHub workflow is an inactive template (see #32); other platforms, arbitrary CMake configurations,
 independent verification and agent semantic review are not established by this experiment.
 
 ## Read-only planning — issue #31 (parent #17)
@@ -70,3 +70,10 @@ Validation: CLI regressions exercise both workflows, explicit tools, instrumenta
 missing CMakeLists.txt and invalid instrumentation combinations. 128 tests pass, one Windows-only skip.
 Remaining: repository-specific risk planning, symbolic maps and automatic capability-driven selection are
 still open under #14/#17; these proposed stages do not claim semantic investigation has occurred.
+
+## CI activation blocked — issue #32
+
+GitHub rejected publication of the new workflow because the available OAuth credential lacks workflow
+scope. The optional runner configuration is retained at docs/ci/cmake-integration.yml.example; it is not
+an active Actions workflow. Code and real local evidence can be published independently. Activation and
+an actual GitHub runner execution remain open; no credential permissions were changed.
