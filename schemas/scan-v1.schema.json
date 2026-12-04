@@ -38,7 +38,7 @@
           "type": [
             "string",
             "null"
-            ],
+          ],
           "pattern": "^[0-9a-f]{40,64}$"
         },
         "snapshot": {
@@ -177,6 +177,37 @@
                   "string",
                   "null"
                 ]
+              }
+            }
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "operation",
+              "message"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "operation": {
+                "enum": [
+                  "read",
+                  "traverse"
+                ]
+              },
+              "errno": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "message": {
+                "type": "string"
               }
             }
           }

@@ -9,6 +9,12 @@ Changed: locate the source from the database file field, remove dependency/outpu
 Verified: 11 compile-database tests passed, including source-before-dependency-flags and missing-operand regressions.
 Limits: response files and joined output options are explicitly unsupported; arbitrary launcher/toolchain adaptation remains future work. No compiler command was executed by these regression tests.
 
+## Issue #2 — inventory completeness
+
+Changed: reject non-directory targets, record directory traversal and file-read errors, and return a partial scan when any occur. Reports retain structured error paths and the schema describes them.
+Verified: scan/discovery and full-suite regressions include a portable injected traversal failure and regular-file target rejection. The independent real permission-denied probe is also rerun on this Linux host.
+Limits: this records encountered filesystem errors; it does not guarantee a transactionally consistent view of a concurrently changing repository.
+
 ## Remaining toolkit upgrades
 
 Native host/model evaluation, broader compiler-option support, full execution isolation, resource-pressure handling, held-out evaluation and the overall v0.1.0 acceptance criteria remain unfinished. These corrections do not certify target correctness.

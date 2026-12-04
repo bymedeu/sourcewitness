@@ -115,6 +115,32 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(report["status"], "partial")
         self.assertTrue(report["repository"]["truncated"])
 
+    def test_regular_file_target_is_rejected(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(
+                main(["scan", str(self.root / "a.cc"), "--output", str(self.output)]), 2
+            )
+
+    def test_traversal_failure_produces_partial_report(self):
+        import os
+        from unittest.mock import patch
+
+        original = os.walk
+
+        def failed_walk(root, **kwargs):
+            kwargs["onerror"](
+                PermissionError(13, "Access denied", str(self.root / "blocked"))
+            )
+            yield from original(root, **kwargs)
+
+        with patch("sourcewitness.discovery.os.walk", side_effect=failed_walk):
+            code, _ = self.scan()
+        self.assertEqual(code, 3)
+        report = self.read_report()
+        self.assertEqual(report["status"], "partial")
+        self.assertEqual(report["repository"]["errors"][0]["path"], "blocked")
+        self.assertTrue(any("failures" in item for item in report["limitations"]))
+
     def test_nonpositive_limit_rejected(self):
         for limit in ("0", "-3"):
             with (

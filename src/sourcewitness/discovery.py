@@ -41,10 +41,31 @@ def build_tree_marker(directory: Path) -> str | None:
 
 def discover(root: Path, limit: int = 10000) -> dict:
     root = root.resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("scan target must be a directory")
     files, skipped, excluded, databases = [], [], [], []
+    errors = []
+
+    def record_error(error, operation="traverse", path=None):
+        affected = Path(path or error.filename or root)
+        try:
+            relative = affected.relative_to(root).as_posix()
+        except ValueError:
+            relative = "."
+        errors.append(
+            {
+                "path": relative,
+                "operation": operation,
+                "errno": error.errno,
+                "message": error.strerror or str(error),
+            }
+        )
+
     digest = hashlib.sha256()
     truncated = False
-    for base, directories, names in os.walk(root, followlinks=False):
+    for base, directories, names in os.walk(
+        root, followlinks=False, onerror=record_error
+    ):
         kept = []
         for name in sorted(directories):
             path = Path(base, name)
@@ -89,7 +110,12 @@ def discover(root: Path, limit: int = 10000) -> dict:
                 break
             if name == "compile_commands.json":
                 databases.append(rel)
-            size = path.stat().st_size
+            try:
+                size = path.stat().st_size
+                content = path.read_bytes() if size <= 2 * 1024**2 else None
+            except OSError as exc:
+                record_error(exc, "read", path)
+                continue
             if size > 2 * 1024**2:
                 skipped.append(rel)
                 continue
@@ -100,7 +126,6 @@ def discover(root: Path, limit: int = 10000) -> dict:
                 role = "header"
             else:
                 role = "other"
-            content = path.read_bytes()
             digest.update(rel.encode() + b"\0" + hashlib.sha256(content).digest())
             files.append(
                 {
@@ -151,6 +176,7 @@ def discover(root: Path, limit: int = 10000) -> dict:
         "revision": revision,
         "truncated": truncated,
         "skipped": skipped,
+        "errors": errors,
         "cpp_files": sum(f["cpp"] for f in files),
         "translation_units": sum(f["role"] == "translation-unit" for f in files),
         "headers": sum(f["role"] == "header" for f in files),

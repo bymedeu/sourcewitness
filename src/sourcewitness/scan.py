@@ -54,10 +54,16 @@ def create(root: Path, databases=None, limit: int = 10000) -> dict:
         )
     if inventory["truncated"]:
         limitations.append("Inventory limit reached; the scan is partial.")
+    if inventory.get("errors"):
+        limitations.append(
+            "Inventory read/traversal failures occurred; the scan is partial. See repository.errors."
+        )
     return {
         "schema_version": "1.0",
         "toolkit_version": __version__,
-        "status": "partial" if inventory["truncated"] else "complete",
+        "status": "partial"
+        if inventory["truncated"] or inventory.get("errors")
+        else "complete",
         "target": {
             "revision": inventory["revision"],
             "snapshot": inventory["snapshot"],
