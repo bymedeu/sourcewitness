@@ -1,14 +1,11 @@
 """Exercise the complete CMake CLI in a real delegated, quota-bound service."""
 
-import contextlib
-import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
-
-from sourcewitness.cli import main
 
 
 def delegation():
@@ -21,26 +18,68 @@ def delegation():
     return parent
 
 
-def run_case(target, output, config, parent):
-    with contextlib.redirect_stdout(io.StringIO()):
-        code = main(
-            [
-                "audit",
-                str(target),
-                "--output",
-                str(output),
-                "--config",
-                str(config),
-                "--workflow",
-                "cmake",
-                "--sanitizers",
-                "--trust-target",
-                "--cgroup-parent",
-                str(parent),
-            ]
-        )
-    assert code == 3, code  # Semantic review is still unfinished.
-    return json.loads((output / "audit.json").read_text())
+def run_case(target, output, config, parent, instrumented=True, env=None):
+    executable = Path(sys.executable).with_name("sourcewitness")
+    argv = [
+        str(executable),
+        "audit",
+        str(target),
+        "--output",
+        str(output),
+        "--config",
+        str(config),
+        "--workflow",
+        "cmake",
+        "--trust-target",
+        "--cgroup-parent",
+        str(parent),
+    ]
+    if instrumented:
+        argv.append("--sanitizers")
+    completed = subprocess.run(
+        argv, capture_output=True, text=True, timeout=400, env=env, check=False
+    )
+    assert completed.returncode == 3, completed.stderr
+    return json.loads((output / "audit.json").read_text(encoding="utf-8"))
+
+
+def failure_cases(work, config, parent):
+    outcomes = {}
+    for name, content in {
+        "configure": 'cmake_minimum_required(VERSION 3.21)\nproject(expected_failure LANGUAGES NONE)\nmessage(FATAL_ERROR "expected fixture outcome")\n',
+        "no-tests": "cmake_minimum_required(VERSION 3.21)\nproject(no_tests LANGUAGES NONE)\nenable_testing()\n",
+        "script": 'cmake_minimum_required(VERSION 3.21)\nproject(script_case LANGUAGES NONE)\nenable_testing()\nadd_test(NAME script COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/check.sh")\n',
+        "build": "cmake_minimum_required(VERSION 3.21)\nproject(build_case LANGUAGES CXX)\nadd_executable(broken main.cpp)\n",
+    }.items():
+        source = work / ("target-" + name)
+        source.mkdir()
+        (source / "CMakeLists.txt").write_text(content)
+        if name == "script":
+            script = source / "check.sh"
+            script.write_text("#!/bin/sh\nexit 0\n")
+            script.chmod(0o755)
+        if name == "build":
+            (source / "main.cpp").write_text("invalid translation unit;\n")
+        report = run_case(source, work / ("result-" + name), config, parent, False)
+        outcomes[name] = report["pipeline"]["status"]
+        assert report["target_unchanged"], name
+        if name == "configure":
+            assert outcomes[name] == "baseline-configure-failed"
+        elif name == "build":
+            assert outcomes[name] == "baseline-build-or-test-blocked"
+        elif name == "no-tests":
+            assert outcomes[name] == "partial"
+            assert report["test_suites"]["baseline"]["no_tests"]
+        else:
+            assert report["test_suites"]["baseline"]["counts"]["passed"] == 1
+    env = dict(os.environ, PATH="/nonexistent")
+    missing = run_case(
+        work / "target-script", work / "missing-tools", config, parent, False, env
+    )
+    assert missing["pipeline"]["status"] == "blocked"
+    assert any("missing required tool" in item for item in missing["limitations"])
+    outcomes["missing-tools"] = "blocked"
+    return outcomes
 
 
 def main_test(destination):
@@ -72,9 +111,12 @@ def main_test(destination):
         good = run_case(root / "examples/sample", work / "good", config, parent)
         assert good["target_unchanged"] and not good["findings"], good
         assert good["test_suites"]["sanitizers"]["counts"]["passed"] == 1
+        outcomes = failure_cases(work, config, parent)
         # Export redacted evidence, retaining detailed local artifacts only on request.
         summary = {
             "status": "passed",
+            "invocation": "installed console entrypoint",
+            "failure_cases": outcomes,
             "fixture": "original frame-stream development fixture",
             "baseline": bad["test_suites"]["baseline"]["counts"],
             "instrumented": bad["test_suites"]["sanitizers"]["counts"],

@@ -1,5 +1,13 @@
 {
   "status": "passed",
+  "invocation": "installed console entrypoint",
+  "failure_cases": {
+    "configure": "baseline-configure-failed",
+    "no-tests": "partial",
+    "script": "partial",
+    "build": "baseline-build-or-test-blocked",
+    "missing-tools": "blocked"
+  },
   "fixture": "original frame-stream development fixture",
   "baseline": {
     "passed": 3,
@@ -29,55 +37,68 @@
   "stages": [
     {
       "name": "cmake:version",
-      "status": "completed"
+      "status": "completed",
+      "kind": "command"
     },
     {
       "name": "ctest:version",
-      "status": "completed"
+      "status": "completed",
+      "kind": "command"
     },
     {
       "name": "clang++:version",
-      "status": "completed"
+      "status": "completed",
+      "kind": "command"
     },
     {
       "name": "baseline:configure",
-      "status": "completed"
+      "status": "completed",
+      "kind": "command"
     },
     {
       "name": "baseline:build",
-      "status": "completed"
+      "status": "completed",
+      "kind": "command"
     },
     {
       "name": "baseline:tests",
-      "status": "completed"
+      "status": "completed",
+      "kind": "test"
     },
     {
       "name": "clang-analyzer",
-      "status": "completed"
+      "status": "completed",
+      "kind": "command"
     },
     {
       "name": "clang-analyzer",
-      "status": "completed"
+      "status": "completed",
+      "kind": "command"
     },
     {
       "name": "clang-analyzer",
-      "status": "completed"
+      "status": "completed",
+      "kind": "command"
     },
     {
       "name": "sanitizers:configure",
-      "status": "completed"
+      "status": "completed",
+      "kind": "command"
     },
     {
       "name": "sanitizers:build",
-      "status": "completed"
+      "status": "completed",
+      "kind": "command"
     },
     {
       "name": "sanitizers:tests",
-      "status": "failed"
+      "status": "failed",
+      "kind": "test"
     },
     {
       "name": "sanitizers:repeat-failed",
-      "status": "failed"
+      "status": "failed",
+      "kind": "test"
     }
   ],
   "tool_versions": {

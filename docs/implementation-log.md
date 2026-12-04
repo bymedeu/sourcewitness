@@ -40,3 +40,22 @@ Validation: regressions cover missing execution boundaries, empty/all-skipped su
 normal observed test failures and partial timeout artifacts. Full local checks pass.
 Remaining: broader execution environments and real project configurations are tracked separately; no complete
 semantic review or successful baseline is inferred from deterministic pipeline completion.
+
+## Roadmap tracking — issues #9–#30
+
+All workstreams from the remaining-work assessment are recorded in GitHub with acceptance criteria and
+dependency links. docs/roadmap.md indexes them. Issue bodies require a pre-implementation change log, actual
+test evidence, publication references and explicit remaining upgrades. Unavailable platform/model evidence
+remains open rather than being represented by mocked compatibility results.
+
+## Installed CMake integration — issue #13
+
+Changed: the integration driver invokes the wheel-installed console command. It adds genuine failed
+configure/build, no-test, executable-script and missing-tool cases alongside the existing original
+defective and correct fixtures. A manually dispatched workflow targets explicitly labelled delegated runners.
+Validation: fresh wheel installation and the real Linux systemd/cgroups v2 run passed. Baseline 3/3 tests
+passed; the instrumented build reproduced one defect, its rerun failed consistently, and the correct control
+produced zero findings. Source contents and permissions remained unchanged. The shared child quota was
+56000/100000 CPU time with verified memory.max readback. Full suite: 124 tests, one Windows-only skip.
+Remaining: the optional GitHub workflow has not run; other platforms, arbitrary CMake configurations,
+independent verification and agent semantic review are not established by this experiment.

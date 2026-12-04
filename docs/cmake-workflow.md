@@ -71,6 +71,35 @@ not evidence of effectiveness on independently maintained real-world projects.
 
 See cmake-integration-results.json for actual measurements. Broad model/host evaluation is still pending.
 
+## Reproduce the installed-CLI integration
+
+On Linux with Clang, Make, CMake/CTest and delegated systemd user services, build a wheel and install it
+into a fresh virtual environment. From this checkout run:
+
+```sh
+python3 -m pip wheel . --no-deps --wheel-dir /tmp/sw-wheels
+python3 -m venv /tmp/sw-pilot
+/tmp/sw-pilot/bin/python -m pip install --no-deps /tmp/sw-wheels/sourcewitness-*.whl
+systemd-run --user --wait --pipe --collect \
+  --unit=sourcewitness-pilot-verification \
+  --property=Delegate=yes --property=CPUQuota=70% \
+  --property=MemoryMax=1G --property=TasksMax=128 --property=RuntimeMaxSec=900 \
+  --working-directory="$PWD" \
+  /usr/bin/env -u PYTHONPATH /tmp/sw-pilot/bin/python \
+  scripts/cmake_integration.py /tmp/cmake-integration-results.json
+```
+
+Use new temporary paths if these already exist. CPUQuota=70% caps this service at 0.7 CPU equivalent;
+the toolkit's shared child boundary takes 80% of that effective capacity. These original fixtures are
+explicitly trusted. The runner verifies baseline and instrumented outcomes, correct-control behavior,
+executable file modes, failed configure/build, missing tools and no tests. It invokes the installed
+console command rather than importing source modules. The JSON summary excludes raw source and local paths.
+
+The manually dispatched Bounded installed CMake integration workflow requires a self-hosted runner
+labelled sourcewitness-cgroups with the above prerequisites. It has not been executed on GitHub yet;
+the committed evidence is from the actual local delegated-service run. Ordinary portable CI does not
+claim to validate operating-system enforcement.
+
 ## Outcome semantics
 
 `pipeline.status` is `completed` when selected checks finish without test failures,
